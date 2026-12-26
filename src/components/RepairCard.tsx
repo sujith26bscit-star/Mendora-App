@@ -5,9 +5,11 @@ import {
   CheckBadgeIcon,
   ClockIcon,
   MapPinIcon,
+  PencilIcon,
   PhoneIcon,
   StarIcon,
   ThumbsUpIcon,
+  TrashIcon,
 } from './Icons';
 
 interface RepairCardProps {
@@ -16,6 +18,8 @@ interface RepairCardProps {
   isHelpful?: boolean;
   onToggleHelpful?: (id: string) => void;
   onSelect?: (id: string) => void;
+  onEdit?: (id: string) => void;
+  onDelete?: (id: string) => void;
 }
 
 export function RepairCard({
@@ -24,6 +28,8 @@ export function RepairCard({
   isHelpful = false,
   onToggleHelpful,
   onSelect,
+  onEdit,
+  onDelete,
 }: RepairCardProps) {
   const initial = recommendation.recommendedBy.trim().charAt(0).toUpperCase();
 
@@ -171,6 +177,37 @@ export function RepairCard({
           </span>
         )}
       </div>
+
+      {(onEdit || onDelete) && (
+        <div className="mt-3 flex items-center gap-2 border-t border-gray-100 pt-3">
+          {onEdit && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                onEdit(recommendation.id);
+              }}
+              className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 transition hover:border-brand-200 hover:bg-brand-50/60 hover:text-brand-700"
+            >
+              <PencilIcon className="h-3.5 w-3.5" />
+              <span>Edit</span>
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                onDelete(recommendation.id);
+              }}
+              className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-red-600 transition hover:border-red-200 hover:bg-red-50"
+            >
+              <TrashIcon className="h-3.5 w-3.5" />
+              <span>Delete</span>
+            </button>
+          )}
+        </div>
+      )}
       </div>
     </article>
   );

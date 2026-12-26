@@ -12,6 +12,8 @@ interface ProfileSectionProps {
   onNavigate: (section: AppSection) => void;
   onSignOut: () => void;
   onSelectRecommendation: (id: string) => void;
+  onEditRecommendation: (id: string) => void;
+  onDeleteRecommendation: (id: string) => void;
 }
 
 export function ProfileSection({
@@ -22,6 +24,8 @@ export function ProfileSection({
   onNavigate,
   onSignOut,
   onSelectRecommendation,
+  onEditRecommendation,
+  onDeleteRecommendation,
 }: ProfileSectionProps) {
   const initial = user.name.trim().charAt(0).toUpperCase() || 'M';
 
@@ -99,6 +103,8 @@ export function ProfileSection({
                 key={item.id}
                 recommendation={item}
                 onSelect={onSelectRecommendation}
+                onEdit={onEditRecommendation}
+                onDelete={onDeleteRecommendation}
               />
             ))}
           </div>

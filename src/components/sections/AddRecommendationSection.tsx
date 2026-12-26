@@ -8,6 +8,7 @@ import {
   CloseIcon,
   ImageIcon,
   MapPinIcon,
+  PencilIcon,
   PhoneIcon,
   PlusIcon,
 } from '../Icons';
@@ -22,7 +23,10 @@ const MAX_IMAGE_SIZE_BYTES = 3 * 1024 * 1024; // 3 MB
 
 interface AddRecommendationSectionProps {
   user: AuthUser | null;
+  editingRecommendation?: RepairRecommendation | null;
   onAddRecommendation: (recommendation: RepairRecommendation) => void;
+  onUpdateRecommendation?: (recommendation: RepairRecommendation) => void;
+  onCancelEdit?: () => void;
   onViewExplore: () => void;
 }
 
@@ -36,23 +40,45 @@ interface FormErrors {
 
 export function AddRecommendationSection({
   user,
+  editingRecommendation = null,
   onAddRecommendation,
+  onUpdateRecommendation,
+  onCancelEdit,
   onViewExplore,
 }: AddRecommendationSectionProps) {
+  const isEditing = Boolean(editingRecommendation);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<ShopCategory>('Electronics');
-  const [location, setLocation] = useState('');
-  const [description, setDescription] = useState('');
-  const [contact, setContact] = useState('');
-  const [shopName, setShopName] = useState('');
-  const [repairType, setRepairType] = useState('');
-  const [turnaround, setTurnaround] = useState('Same day');
-  const [rating, setRating] = useState('5');
-  const [recommendedBy, setRecommendedBy] = useState(user?.name ?? '');
-  const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
-  const [imageName, setImageName] = useState('');
+  const [title, setTitle] = useState(editingRecommendation?.title ?? '');
+  const [category, setCategory] = useState<ShopCategory>(
+    editingRecommendation?.category ?? 'Electronics'
+  );
+  const [location, setLocation] = useState(
+    editingRecommendation?.neighborhood ?? ''
+  );
+  const [description, setDescription] = useState(
+    editingRecommendation?.summary ?? ''
+  );
+  const [contact, setContact] = useState(editingRecommendation?.contact ?? '');
+  const [shopName, setShopName] = useState(editingRecommendation?.name ?? '');
+  const [repairType, setRepairType] = useState(
+    editingRecommendation?.repairType ?? ''
+  );
+  const [turnaround, setTurnaround] = useState(
+    editingRecommendation?.turnaround ?? 'Same day'
+  );
+  const [rating, setRating] = useState(
+    editingRecommendation ? String(editingRecommendation.rating) : '5'
+  );
+  const [recommendedBy, setRecommendedBy] = useState(
+    editingRecommendation?.recommendedBy ?? user?.name ?? ''
+  );
+  const [imageUrl, setImageUrl] = useState<string | undefined>(
+    editingRecommendation?.imageUrl
+  );
+  const [imageName, setImageName] = useState(
+    editingRecommendation?.imageUrl ? 'Existing photo' : ''
+  );
   const [errors, setErrors] = useState<FormErrors>({});
   const [submittedTitle, setSubmittedTitle] = useState('');
 
@@ -132,6 +158,26 @@ export function AddRecommendationSection({
     }
 
     const trimmedTitle = title.trim();
+
+    if (editingRecommendation && onUpdateRecommendation) {
+      onUpdateRecommendation({
+        ...editingRecommendation,
+        title: trimmedTitle,
+        repairType: repairType.trim() || `${category} service`,
+        name: shopName.trim() || 'Local workshop',
+        category,
+        neighborhood: location.trim(),
+        rating: Number(rating),
+        turnaround: turnaround.trim() || '1–2 days',
+        summary: description.trim(),
+        contact: contact.trim(),
+        imageUrl,
+        recommendedBy: recommendedBy.trim() || user?.name || 'Neighbor',
+        postedAt: 'Edited just now',
+      });
+      return;
+    }
+
     const newItem: RepairRecommendation = {
       id: `rep-${Date.now()}`,
       title: trimmedTitle,
@@ -181,14 +227,20 @@ export function AddRecommendationSection({
       <div className="rounded-3xl border border-gray-200 bg-white p-5 shadow-xs sm:p-8">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
-            <PlusIcon className="h-5 w-5" />
+            {isEditing ? (
+              <PencilIcon className="h-5 w-5" />
+            ) : (
+              <PlusIcon className="h-5 w-5" />
+            )}
           </span>
           <div>
             <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
-              Submit a recommendation
+              {isEditing ? 'Edit recommendation' : 'Submit a recommendation'}
             </h1>
             <p className="text-xs text-gray-500 sm:text-sm">
-              Share a reliable local repair shop or technician with your community.
+              {isEditing
+                ? 'Update details for your shared repair recommendation.'
+                : 'Share a reliable local repair shop or technician with your community.'}
             </p>
           </div>
         </div>
@@ -508,13 +560,29 @@ export function AddRecommendationSection({
             )}
           </div>
 
-          <button
-            type="submit"
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-6 text-sm font-semibold text-white shadow-xs transition hover:bg-brand-700 sm:w-auto"
-          >
-            <PlusIcon className="h-4 w-4" />
-            <span>Submit recommendation</span>
-          </button>
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <button
+              type="submit"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-6 text-sm font-semibold text-white shadow-xs transition hover:bg-brand-700 sm:w-auto"
+            >
+              {isEditing ? (
+                <PencilIcon className="h-4 w-4" />
+              ) : (
+                <PlusIcon className="h-4 w-4" />
+              )}
+              <span>{isEditing ? 'Save changes' : 'Submit recommendation'}</span>
+            </button>
+
+            {isEditing && onCancelEdit && (
+              <button
+                type="button"
+                onClick={onCancelEdit}
+                className="inline-flex h-12 w-full items-center justify-center rounded-2xl border border-gray-200 bg-white px-6 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 sm:w-auto"
+              >
+                Cancel
+              </button>
+            )}
+          </div>
         </form>
       </div>
     </section>

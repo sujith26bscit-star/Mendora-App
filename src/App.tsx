@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
+import { ConfirmDialog } from './components/ConfirmDialog';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { SplashScreen } from './components/SplashScreen';
@@ -31,6 +32,8 @@ export default function App() {
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [submittedIds, setSubmittedIds] = useState<string[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
@@ -46,8 +49,21 @@ export default function App() {
     [recommendations, selectedId]
   );
 
+  const editingRecommendation = useMemo(
+    () => recommendations.find((item) => item.id === editingId) ?? null,
+    [recommendations, editingId]
+  );
+
+  const deletingRecommendation = useMemo(
+    () => recommendations.find((item) => item.id === deletingId) ?? null,
+    [recommendations, deletingId]
+  );
+
   const handleNavigate = (section: AppSection) => {
     setSelectedId(null);
+    if (section !== 'add') {
+      setEditingId(null);
+    }
     setActiveSection(section);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -119,6 +135,56 @@ export default function App() {
     setSubmittedIds((prev) => [recommendation.id, ...prev]);
   };
 
+  const handleStartEdit = (id: string) => {
+    if (!submittedIds.includes(id)) return;
+    setEditingId(id);
+    setSelectedId(null);
+    setActiveSection('add');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleUpdateRecommendation = (updated: RepairRecommendation) => {
+    setRecommendations((prev) =>
+      prev.map((item) => (item.id === updated.id ? updated : item))
+    );
+    setEditingId(null);
+    setSelectedId(updated.id);
+    setActiveSection(user ? 'profile' : 'explore');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCancelEdit = () => {
+    const idToRestore = editingId;
+    setEditingId(null);
+    if (idToRestore) {
+      setSelectedId(idToRestore);
+      setActiveSection(user ? 'profile' : 'explore');
+    } else {
+      setActiveSection('home');
+    }
+  };
+
+  const handleRequestDelete = (id: string) => {
+    if (!submittedIds.includes(id)) return;
+    setDeletingId(id);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!deletingId) return;
+    const idToRemove = deletingId;
+    setRecommendations((prev) => prev.filter((item) => item.id !== idToRemove));
+    setSubmittedIds((prev) => prev.filter((id) => id !== idToRemove));
+    setSavedIds((prev) => prev.filter((id) => id !== idToRemove));
+    setHelpfulIds((prev) => prev.filter((id) => id !== idToRemove));
+    if (selectedId === idToRemove) {
+      setSelectedId(null);
+    }
+    if (editingId === idToRemove) {
+      setEditingId(null);
+    }
+    setDeletingId(null);
+  };
+
   return (
     <>
       {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
@@ -144,9 +210,12 @@ export default function App() {
               }
               isHelpful={helpfulIds.includes(selectedRecommendation.id)}
               isSaved={savedIds.includes(selectedRecommendation.id)}
+              isOwner={submittedIds.includes(selectedRecommendation.id)}
               onBack={() => setSelectedId(null)}
               onToggleHelpful={handleToggleHelpful}
               onToggleSave={handleToggleSave}
+              onEdit={handleStartEdit}
+              onDelete={handleRequestDelete}
             />
           ) : (
             <>
@@ -180,9 +249,14 @@ export default function App() {
 
               {activeSection === 'add' && (
                 <AddRecommendationSection
+                  key={editingRecommendation?.id ?? 'new'}
                   user={user}
+                  editingRecommendation={editingRecommendation}
                   onAddRecommendation={handleAddRecommendation}
+                  onUpdateRecommendation={handleUpdateRecommendation}
+                  onCancelEdit={handleCancelEdit}
                   onViewExplore={() => {
+                    setEditingId(null);
                     setExploreCategory('All');
                     setExploreLocation('All');
                     setExploreMinRating(0);
@@ -204,6 +278,8 @@ export default function App() {
                     onNavigate={handleNavigate}
                     onSignOut={handleSignOut}
                     onSelectRecommendation={handleSelectRecommendation}
+                    onEditRecommendation={handleStartEdit}
+                    onDeleteRecommendation={handleRequestDelete}
                   />
                 ) : (
                   <AuthSection
@@ -218,6 +294,16 @@ export default function App() {
 
         <Footer />
         <BottomNav activeSection={activeSection} onNavigate={handleNavigate} />
+
+        {deletingRecommendation && (
+          <ConfirmDialog
+            title="Delete recommendation?"
+            description={`Are you sure you want to delete "${deletingRecommendation.title}"? This will remove your recommendation from Mendora and cannot be undone.`}
+            confirmLabel="Delete"
+            onConfirm={handleConfirmDelete}
+            onCancel={() => setDeletingId(null)}
+          />
+        )}
       </div>
     </>
   );

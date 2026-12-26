@@ -9,10 +9,12 @@ import {
   CopyIcon,
   MailIcon,
   MapPinIcon,
+  PencilIcon,
   PhoneIcon,
   ShareIcon,
   StarIcon,
   ThumbsUpIcon,
+  TrashIcon,
 } from '../Icons';
 
 interface RecommendationDetailSectionProps {
@@ -20,9 +22,12 @@ interface RecommendationDetailSectionProps {
   backLabel: string;
   isHelpful: boolean;
   isSaved: boolean;
+  isOwner: boolean;
   onBack: () => void;
   onToggleHelpful: (id: string) => void;
   onToggleSave: (id: string) => void;
+  onEdit: (id: string) => void;
+  onDelete: (id: string) => void;
 }
 
 function getContactHref(contact: string): string | null {
@@ -42,9 +47,12 @@ export function RecommendationDetailSection({
   backLabel,
   isHelpful,
   isSaved,
+  isOwner,
   onBack,
   onToggleHelpful,
   onToggleSave,
+  onEdit,
+  onDelete,
 }: RecommendationDetailSectionProps) {
   const [feedback, setFeedback] = useState<string>('');
 
@@ -196,6 +204,27 @@ export function RecommendationDetailSection({
               <ShareIcon className="h-4 w-4" />
               <span>Share</span>
             </button>
+
+            {isOwner && (
+              <div className="flex w-full gap-2 pt-2 sm:ml-auto sm:w-auto sm:pt-0">
+                <button
+                  type="button"
+                  onClick={() => onEdit(recommendation.id)}
+                  className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 text-xs font-semibold text-gray-700 transition hover:border-brand-200 hover:bg-brand-50/60 hover:text-brand-700 sm:flex-initial sm:text-sm"
+                >
+                  <PencilIcon className="h-4 w-4" />
+                  <span>Edit</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDelete(recommendation.id)}
+                  className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50/70 px-4 text-xs font-semibold text-red-700 transition hover:bg-red-100 sm:flex-initial sm:text-sm"
+                >
+                  <TrashIcon className="h-4 w-4" />
+                  <span>Delete</span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Repair info grid */}
