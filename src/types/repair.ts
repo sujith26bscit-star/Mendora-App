@@ -18,3 +18,13 @@ export interface RepairRecommendation {
   recommendedBy: string;
   verified: boolean;
 }
+
+export interface RepairGuide {
+  id: string;
+  title: string;
+  category: Exclude<RepairCategory, 'All'>;
+  readTime: string;
+  difficulty: 'Easy' | 'Moderate';
+  summary: string;
+  tips: string[];
+}

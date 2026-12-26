@@ -1,68 +1,83 @@
-import { useState } from 'react';
-import { CloseIcon, MenuIcon, WrenchLogo } from './Icons';
+import type { ReactNode } from 'react';
+import { NAV_ITEMS, type AppSection } from '../types/navigation';
+import {
+  BookOpenIcon,
+  CompassIcon,
+  HomeIcon,
+  PlusIcon,
+  UserIcon,
+  WrenchLogo,
+} from './Icons';
 
-export function Header() {
-  const [menuOpen, setMenuOpen] = useState(false);
+interface HeaderProps {
+  activeSection: AppSection;
+  onNavigate: (section: AppSection) => void;
+}
+
+const NAV_ICONS: Record<AppSection, ReactNode> = {
+  home: <HomeIcon className="h-4 w-4" />,
+  explore: <CompassIcon className="h-4 w-4" />,
+  add: <PlusIcon className="h-4 w-4" />,
+  guides: <BookOpenIcon className="h-4 w-4" />,
+  profile: <UserIcon className="h-4 w-4" />,
+};
+
+export function Header({ activeSection, onNavigate }: HeaderProps) {
+  const activeItem =
+    NAV_ITEMS.find((item) => item.id === activeSection) ?? NAV_ITEMS[0];
 
   return (
-    <header className="sticky top-0 z-20 border-b border-gray-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <a
-          href="#top"
+    <header className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <button
+          type="button"
+          onClick={() => onNavigate('home')}
           className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-gray-900"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-xs">
             <WrenchLogo className="h-5 w-5" />
           </span>
           <span>Mendora</span>
-        </a>
-
-        <nav className="hidden items-center gap-1 sm:flex">
-          <a
-            href="#recommendations"
-            className="rounded-xl px-3.5 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:text-brand-700"
-          >
-            Explore
-          </a>
-          <a
-            href="#how-it-works"
-            className="rounded-xl px-3.5 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:text-brand-700"
-          >
-            How it works
-          </a>
-        </nav>
-
-        <button
-          type="button"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-50 hover:text-brand-700 sm:hidden"
-          aria-label="Toggle navigation menu"
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
-      </div>
 
-      {menuOpen && (
-        <nav className="border-t border-gray-200 bg-gray-50 px-4 py-3 sm:hidden">
-          <div className="flex flex-col gap-1 rounded-2xl border border-gray-200 bg-white p-2 shadow-sm">
-            <a
-              href="#recommendations"
-              onClick={() => setMenuOpen(false)}
-              className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-brand-50 hover:text-brand-700"
-            >
-              Explore
-            </a>
-            <a
-              href="#how-it-works"
-              onClick={() => setMenuOpen(false)}
-              className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-brand-50 hover:text-brand-700"
-            >
-              How it works
-            </a>
-          </div>
+        {/* Mobile current section indicator */}
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 md:hidden">
+          {NAV_ICONS[activeSection]}
+          <span>{activeItem.shortLabel}</span>
+        </span>
+
+        {/* Desktop top navigation */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-1 rounded-2xl bg-gray-100/80 p-1 md:flex"
+        >
+          {NAV_ITEMS.map((item) => {
+            const isActive = item.id === activeSection;
+            const isAdd = item.id === 'add';
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onNavigate(item.id)}
+                aria-current={isActive ? 'page' : undefined}
+                aria-label={item.label}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-sm font-medium transition ${
+                  isActive
+                    ? 'bg-white text-brand-700 shadow-xs'
+                    : isAdd
+                      ? 'text-brand-700 hover:bg-brand-50'
+                      : 'text-gray-600 hover:bg-white/70 hover:text-gray-900'
+                }`}
+              >
+                {NAV_ICONS[item.id]}
+                <span className="hidden lg:inline">{item.label}</span>
+                <span className="lg:hidden">{item.shortLabel}</span>
+              </button>
+            );
+          })}
         </nav>
-      )}
+      </div>
     </header>
   );
 }
