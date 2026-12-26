@@ -29,6 +29,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     turnaround: 'Same day',
     summary:
       'Replaced a swollen laptop battery and fixed a loose USB-C charging port at half the service-center quote.',
+    contact: '+91 98450 11201',
     recommendedBy: 'Asha M.',
     contributorRole: 'Verified neighbor',
     postedAt: '2 days ago',
@@ -48,6 +49,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     turnaround: 'Same day',
     summary:
       'Fixed a leaking kitchen sink trap and low bathroom pressure without tearing out any wall tiles.',
+    contact: '+91 98450 22314',
     recommendedBy: 'Meera P.',
     contributorRole: 'Local contributor',
     postedAt: '3 days ago',
@@ -67,6 +69,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     turnaround: 'Same day',
     summary:
       'Safely diagnosed a tripping MCB breaker and replaced worn modular switches with clear upfront pricing.',
+    contact: '+91 98450 33425',
     recommendedBy: 'Sanjay D.',
     contributorRole: 'Verified neighbor',
     postedAt: '4 days ago',
@@ -86,6 +89,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     turnaround: 'Next day',
     summary:
       'Diagnosed a noisy washing machine drain pump in 15 minutes and carried the genuine spare part on the visit.',
+    contact: '+91 98450 44536',
     recommendedBy: 'Rohan K.',
     contributorRole: 'Local contributor',
     postedAt: '5 days ago',
@@ -105,6 +109,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     turnaround: 'Same day',
     summary:
       'Honest brake service, scooter tune-ups, and cycle gear indexing without pushing unnecessary replacements.',
+    contact: '+91 98450 55647',
     recommendedBy: 'Karthik S.',
     contributorRole: 'Community member',
     postedAt: '1 week ago',
@@ -124,6 +129,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     turnaround: '3–5 days',
     summary:
       'Restored two wobbly teak dining chairs and re-caned the seats while keeping the original finish.',
+    contact: 'hello@oakandjoinery.local',
     recommendedBy: 'Divya N.',
     contributorRole: 'Verified neighbor',
     postedAt: '1 week ago',
@@ -143,6 +149,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     turnaround: '1–2 days',
     summary:
       'Re-aligned sticky wooden doors, patched balcony hairline cracks, and sealed window frames before the rains.',
+    contact: '+91 98450 77869',
     recommendedBy: 'Vikram R.',
     contributorRole: 'Local contributor',
     postedAt: '2 weeks ago',
@@ -162,6 +169,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     turnaround: '1–2 days',
     summary:
       'Fixed headphone hinge snaps and bluetooth speaker charging boards with neat solder work.',
+    contact: 'pulseaudio@repair.local',
     recommendedBy: 'Neha T.',
     contributorRole: 'Community member',
     postedAt: '2 weeks ago',

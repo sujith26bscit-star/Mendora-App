@@ -15,6 +15,7 @@ interface RepairCardProps {
   matchedFields?: MatchedField[];
   isHelpful?: boolean;
   onToggleHelpful?: (id: string) => void;
+  onSelect?: (id: string) => void;
 }
 
 export function RepairCard({
@@ -22,11 +23,31 @@ export function RepairCard({
   matchedFields = [],
   isHelpful = false,
   onToggleHelpful,
+  onSelect,
 }: RepairCardProps) {
   const initial = recommendation.recommendedBy.trim().charAt(0).toUpperCase();
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md">
+    <article
+      onClick={onSelect ? () => onSelect(recommendation.id) : undefined}
+      onKeyDown={
+        onSelect
+          ? (event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onSelect(recommendation.id);
+              }
+            }
+          : undefined
+      }
+      role={onSelect ? 'button' : undefined}
+      tabIndex={onSelect ? 0 : undefined}
+      className={`flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md ${
+        onSelect
+          ? 'cursor-pointer focus:outline-none focus:ring-4 focus:ring-brand-50'
+          : ''
+      }`}
+    >
       {recommendation.imageUrl && (
         <img
           src={recommendation.imageUrl}
@@ -128,7 +149,10 @@ export function RepairCard({
         {onToggleHelpful ? (
           <button
             type="button"
-            onClick={() => onToggleHelpful(recommendation.id)}
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggleHelpful(recommendation.id);
+            }}
             aria-pressed={isHelpful}
             aria-label={`Mark helpful (${recommendation.helpfulCount})`}
             className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold transition ${

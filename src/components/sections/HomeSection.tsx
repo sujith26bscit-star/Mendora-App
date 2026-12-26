@@ -29,6 +29,7 @@ interface HomeSectionProps {
   onNavigate: (section: AppSection) => void;
   onSelectCategory: (category: RepairCategory) => void;
   onSearch: (query: string) => void;
+  onSelectRecommendation: (id: string) => void;
 }
 
 export function HomeSection({
@@ -37,6 +38,7 @@ export function HomeSection({
   onNavigate,
   onSelectCategory,
   onSearch,
+  onSelectRecommendation,
 }: HomeSectionProps) {
   const [searchInput, setSearchInput] = useState('');
 
@@ -277,7 +279,7 @@ export function HomeSection({
             <button
               key={item.id}
               type="button"
-              onClick={() => onSearch(item.name)}
+              onClick={() => onSelectRecommendation(item.id)}
               className="flex flex-col rounded-2xl border border-gray-200 bg-white p-4 text-left shadow-xs transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md"
             >
               <div className="flex items-center justify-between gap-2">
@@ -334,6 +336,7 @@ export function HomeSection({
             <RepairCard
               key={recommendation.id}
               recommendation={recommendation}
+              onSelect={onSelectRecommendation}
             />
           ))}
         </div>

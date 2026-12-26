@@ -31,6 +31,7 @@ interface ExploreSectionProps {
   onMinRatingChange: (minRating: number) => void;
   onQueryChange: (query: string) => void;
   onToggleHelpful: (id: string) => void;
+  onSelectRecommendation: (id: string) => void;
 }
 
 export function ExploreSection({
@@ -45,6 +46,7 @@ export function ExploreSection({
   onMinRatingChange,
   onQueryChange,
   onToggleHelpful,
+  onSelectRecommendation,
 }: ExploreSectionProps) {
   const [sortBy, setSortBy] = useState<SortOption>('newest');
 
@@ -230,6 +232,7 @@ export function ExploreSection({
               matchedFields={getMatchedFields(recommendation, query)}
               isHelpful={helpfulIds.includes(recommendation.id)}
               onToggleHelpful={onToggleHelpful}
+              onSelect={onSelectRecommendation}
             />
           ))}
         </div>

@@ -8,16 +8,20 @@ interface ProfileSectionProps {
   user: AuthUser;
   totalListings: number;
   myRecommendations: RepairRecommendation[];
+  savedCount: number;
   onNavigate: (section: AppSection) => void;
   onSignOut: () => void;
+  onSelectRecommendation: (id: string) => void;
 }
 
 export function ProfileSection({
   user,
   totalListings,
   myRecommendations,
+  savedCount,
   onNavigate,
   onSignOut,
+  onSelectRecommendation,
 }: ProfileSectionProps) {
   const initial = user.name.trim().charAt(0).toUpperCase() || 'M';
 
@@ -71,15 +75,13 @@ export function ProfileSection({
             </p>
           </div>
           <div className="rounded-2xl bg-gray-50 p-4 ring-1 ring-inset ring-gray-200">
-            <p className="text-xs text-gray-500">Community listings</p>
-            <p className="mt-1 text-2xl font-bold text-gray-900">
-              {totalListings}
-            </p>
+            <p className="text-xs text-gray-500">Saved spots</p>
+            <p className="mt-1 text-2xl font-bold text-gray-900">{savedCount}</p>
           </div>
           <div className="col-span-2 rounded-2xl bg-brand-50 p-4 ring-1 ring-inset ring-brand-100 sm:col-span-1">
-            <p className="text-xs text-brand-700">Status</p>
-            <p className="mt-1 text-base font-semibold text-brand-800">
-              Local Explorer
+            <p className="text-xs text-brand-700">Community listings</p>
+            <p className="mt-1 text-2xl font-bold text-brand-800">
+              {totalListings}
             </p>
           </div>
         </div>
@@ -93,7 +95,11 @@ export function ProfileSection({
         {myRecommendations.length > 0 ? (
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {myRecommendations.map((item) => (
-              <RepairCard key={item.id} recommendation={item} />
+              <RepairCard
+                key={item.id}
+                recommendation={item}
+                onSelect={onSelectRecommendation}
+              />
             ))}
           </div>
         ) : (

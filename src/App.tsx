@@ -9,6 +9,7 @@ import { ExploreSection } from './components/sections/ExploreSection';
 import { GuidesSection } from './components/sections/GuidesSection';
 import { HomeSection } from './components/sections/HomeSection';
 import { ProfileSection } from './components/sections/ProfileSection';
+import { RecommendationDetailSection } from './components/sections/RecommendationDetailSection';
 import { SAMPLE_RECOMMENDATIONS } from './data/repairs';
 import type { AuthMode, AuthUser } from './types/auth';
 import type { AppSection } from './types/navigation';
@@ -27,7 +28,9 @@ export default function App() {
   const [exploreMinRating, setExploreMinRating] = useState(0);
   const [exploreQuery, setExploreQuery] = useState('');
   const [helpfulIds, setHelpfulIds] = useState<string[]>([]);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
   const [submittedIds, setSubmittedIds] = useState<string[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
@@ -38,9 +41,26 @@ export default function App() {
     [recommendations, submittedIds]
   );
 
+  const selectedRecommendation = useMemo(
+    () => recommendations.find((item) => item.id === selectedId) ?? null,
+    [recommendations, selectedId]
+  );
+
   const handleNavigate = (section: AppSection) => {
+    setSelectedId(null);
     setActiveSection(section);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectRecommendation = (id: string) => {
+    setSelectedId(id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleToggleSave = (id: string) => {
+    setSavedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
   };
 
   const handleOpenAuth = () => {
@@ -112,64 +132,88 @@ export default function App() {
         />
 
         <main className="flex-1">
-          {activeSection === 'home' && (
-            <HomeSection
-              user={user}
-              recommendations={recommendations}
-              onNavigate={handleNavigate}
-              onSelectCategory={handleSelectCategory}
-              onSearch={handleDashboardSearch}
-            />
-          )}
-
-          {activeSection === 'explore' && (
-            <ExploreSection
-              recommendations={recommendations}
-              activeCategory={exploreCategory}
-              activeLocation={exploreLocation}
-              minRating={exploreMinRating}
-              query={exploreQuery}
-              helpfulIds={helpfulIds}
-              onCategoryChange={setExploreCategory}
-              onLocationChange={setExploreLocation}
-              onMinRatingChange={setExploreMinRating}
-              onQueryChange={setExploreQuery}
+          {selectedRecommendation ? (
+            <RecommendationDetailSection
+              recommendation={selectedRecommendation}
+              backLabel={
+                activeSection === 'explore'
+                  ? 'Back to Explore'
+                  : activeSection === 'profile'
+                    ? 'Back to Profile'
+                    : 'Back to Home'
+              }
+              isHelpful={helpfulIds.includes(selectedRecommendation.id)}
+              isSaved={savedIds.includes(selectedRecommendation.id)}
+              onBack={() => setSelectedId(null)}
               onToggleHelpful={handleToggleHelpful}
+              onToggleSave={handleToggleSave}
             />
+          ) : (
+            <>
+              {activeSection === 'home' && (
+                <HomeSection
+                  user={user}
+                  recommendations={recommendations}
+                  onNavigate={handleNavigate}
+                  onSelectCategory={handleSelectCategory}
+                  onSearch={handleDashboardSearch}
+                  onSelectRecommendation={handleSelectRecommendation}
+                />
+              )}
+
+              {activeSection === 'explore' && (
+                <ExploreSection
+                  recommendations={recommendations}
+                  activeCategory={exploreCategory}
+                  activeLocation={exploreLocation}
+                  minRating={exploreMinRating}
+                  query={exploreQuery}
+                  helpfulIds={helpfulIds}
+                  onCategoryChange={setExploreCategory}
+                  onLocationChange={setExploreLocation}
+                  onMinRatingChange={setExploreMinRating}
+                  onQueryChange={setExploreQuery}
+                  onToggleHelpful={handleToggleHelpful}
+                  onSelectRecommendation={handleSelectRecommendation}
+                />
+              )}
+
+              {activeSection === 'add' && (
+                <AddRecommendationSection
+                  user={user}
+                  onAddRecommendation={handleAddRecommendation}
+                  onViewExplore={() => {
+                    setExploreCategory('All');
+                    setExploreLocation('All');
+                    setExploreMinRating(0);
+                    setExploreQuery('');
+                    handleNavigate('explore');
+                  }}
+                />
+              )}
+
+              {activeSection === 'guides' && <GuidesSection />}
+
+              {activeSection === 'profile' &&
+                (user ? (
+                  <ProfileSection
+                    user={user}
+                    totalListings={recommendations.length}
+                    myRecommendations={myRecommendations}
+                    savedCount={savedIds.length}
+                    onNavigate={handleNavigate}
+                    onSignOut={handleSignOut}
+                    onSelectRecommendation={handleSelectRecommendation}
+                  />
+                ) : (
+                  <AuthSection
+                    mode={authMode}
+                    onModeChange={setAuthMode}
+                    onAuthenticate={handleAuthenticate}
+                  />
+                ))}
+            </>
           )}
-
-          {activeSection === 'add' && (
-            <AddRecommendationSection
-              user={user}
-              onAddRecommendation={handleAddRecommendation}
-              onViewExplore={() => {
-                setExploreCategory('All');
-                setExploreLocation('All');
-                setExploreMinRating(0);
-                setExploreQuery('');
-                handleNavigate('explore');
-              }}
-            />
-          )}
-
-          {activeSection === 'guides' && <GuidesSection />}
-
-          {activeSection === 'profile' &&
-            (user ? (
-              <ProfileSection
-                user={user}
-                totalListings={recommendations.length}
-                myRecommendations={myRecommendations}
-                onNavigate={handleNavigate}
-                onSignOut={handleSignOut}
-              />
-            ) : (
-              <AuthSection
-                mode={authMode}
-                onModeChange={setAuthMode}
-                onAuthenticate={handleAuthenticate}
-              />
-            ))}
         </main>
 
         <Footer />
