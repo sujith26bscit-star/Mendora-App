@@ -47,6 +47,8 @@ export function AddRecommendationSection({
       neighborhood: neighborhood.trim(),
       rating: Number(rating),
       reviewCount: 1,
+      helpfulCount: 0,
+      createdAt: Date.now(),
       turnaround: turnaround.trim() || '1–2 days',
       summary: summary.trim(),
       recommendedBy: recommendedBy.trim() || 'Neighbor',

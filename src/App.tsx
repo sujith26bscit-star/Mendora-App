@@ -24,7 +24,9 @@ export default function App() {
   );
   const [exploreCategory, setExploreCategory] = useState<RepairCategory>('All');
   const [exploreLocation, setExploreLocation] = useState('All');
+  const [exploreMinRating, setExploreMinRating] = useState(0);
   const [exploreQuery, setExploreQuery] = useState('');
+  const [helpfulIds, setHelpfulIds] = useState<string[]>([]);
   const [submittedIds, setSubmittedIds] = useState<string[]>([]);
 
   const handleSplashComplete = useCallback(() => {
@@ -59,6 +61,7 @@ export default function App() {
   const handleSelectCategory = (category: RepairCategory) => {
     setExploreCategory(category);
     setExploreLocation('All');
+    setExploreMinRating(0);
     setExploreQuery('');
     handleNavigate('explore');
   };
@@ -66,8 +69,29 @@ export default function App() {
   const handleDashboardSearch = (query: string) => {
     setExploreCategory('All');
     setExploreLocation('All');
+    setExploreMinRating(0);
     setExploreQuery(query);
     handleNavigate('explore');
+  };
+
+  const handleToggleHelpful = (id: string) => {
+    const alreadyHelpful = helpfulIds.includes(id);
+    setHelpfulIds((prev) =>
+      alreadyHelpful ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+    setRecommendations((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              helpfulCount: Math.max(
+                0,
+                item.helpfulCount + (alreadyHelpful ? -1 : 1)
+              ),
+            }
+          : item
+      )
+    );
   };
 
   const handleAddRecommendation = (recommendation: RepairRecommendation) => {
@@ -103,10 +127,14 @@ export default function App() {
               recommendations={recommendations}
               activeCategory={exploreCategory}
               activeLocation={exploreLocation}
+              minRating={exploreMinRating}
               query={exploreQuery}
+              helpfulIds={helpfulIds}
               onCategoryChange={setExploreCategory}
               onLocationChange={setExploreLocation}
+              onMinRatingChange={setExploreMinRating}
               onQueryChange={setExploreQuery}
+              onToggleHelpful={handleToggleHelpful}
             />
           )}
 
@@ -116,6 +144,7 @@ export default function App() {
               onViewExplore={() => {
                 setExploreCategory('All');
                 setExploreLocation('All');
+                setExploreMinRating(0);
                 setExploreQuery('');
                 handleNavigate('explore');
               }}

@@ -5,33 +5,48 @@ import {
   filterRecommendations,
   getLocations,
   getMatchedFields,
+  sortRecommendations,
+  type SortOption,
 } from '../../utils/searchRepairs';
 import { CATEGORY_ICONS } from '../categoryIcons';
-import { CloseIcon, MapPinIcon, SearchIcon } from '../Icons';
+import { CloseIcon, MapPinIcon, SearchIcon, StarIcon } from '../Icons';
 import { RepairCard } from '../RepairCard';
 
-type SortOption = 'recent' | 'rating' | 'reviews';
+const RATING_OPTIONS = [
+  { value: 0, label: 'All ratings' },
+  { value: 4, label: '4.0+ stars' },
+  { value: 4.5, label: '4.5+ stars' },
+  { value: 4.8, label: '4.8+ stars' },
+];
 
 interface ExploreSectionProps {
   recommendations: RepairRecommendation[];
   activeCategory: RepairCategory;
   activeLocation: string;
+  minRating: number;
   query: string;
+  helpfulIds: string[];
   onCategoryChange: (category: RepairCategory) => void;
   onLocationChange: (location: string) => void;
+  onMinRatingChange: (minRating: number) => void;
   onQueryChange: (query: string) => void;
+  onToggleHelpful: (id: string) => void;
 }
 
 export function ExploreSection({
   recommendations,
   activeCategory,
   activeLocation,
+  minRating,
   query,
+  helpfulIds,
   onCategoryChange,
   onLocationChange,
+  onMinRatingChange,
   onQueryChange,
+  onToggleHelpful,
 }: ExploreSectionProps) {
-  const [sortBy, setSortBy] = useState<SortOption>('recent');
+  const [sortBy, setSortBy] = useState<SortOption>('newest');
 
   const locations = useMemo(
     () => getLocations(recommendations),
@@ -43,30 +58,23 @@ export function ExploreSection({
       query,
       category: activeCategory,
       location: activeLocation,
+      minRating,
     });
 
-    if (sortBy === 'rating') {
-      return [...filtered].sort(
-        (a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount
-      );
-    }
-    if (sortBy === 'reviews') {
-      return [...filtered].sort(
-        (a, b) => b.reviewCount - a.reviewCount || b.rating - a.rating
-      );
-    }
-    return filtered;
-  }, [activeCategory, activeLocation, query, recommendations, sortBy]);
+    return sortRecommendations(filtered, sortBy);
+  }, [activeCategory, activeLocation, minRating, query, recommendations, sortBy]);
 
   const hasActiveFilters =
     activeCategory !== 'All' ||
     activeLocation !== 'All' ||
+    minRating > 0 ||
     query.trim().length > 0;
 
   const resetAllFilters = () => {
     onQueryChange('');
     onCategoryChange('All');
     onLocationChange('All');
+    onMinRatingChange(0);
   };
 
   return (
@@ -78,19 +86,43 @@ export function ExploreSection({
               Explore repair recommendations
             </h1>
             <p className="mt-1 text-sm text-gray-600">
-              Search by title, repair type, category, or location.
+              Filter by category, location, and rating — sort by newest or most helpful.
             </p>
           </div>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="flex h-12 flex-1 items-center rounded-2xl border border-gray-200 bg-gray-50 px-4 transition focus-within:border-brand-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-brand-50">
+            <SearchIcon className="h-4 w-4 shrink-0 text-gray-400" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => onQueryChange(event.target.value)}
+              placeholder="Search by title, repair type, category, or location..."
+              aria-label="Search by title, repair type, category, or location"
+              className="ml-2.5 w-full bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
+            />
+            {query.length > 0 && (
+              <button
+                type="button"
+                onClick={() => onQueryChange('')}
+                className="ml-2 rounded-lg p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
+                aria-label="Clear search"
+              >
+                <CloseIcon className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:flex lg:shrink-0 lg:items-center">
             <div className="relative flex items-center">
-              <MapPinIcon className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-gray-400" />
+              <MapPinIcon className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-gray-400" />
               <select
                 id="explore-location"
                 aria-label="Filter by location"
                 value={activeLocation}
                 onChange={(event) => onLocationChange(event.target.value)}
-                className="h-9 rounded-xl border border-gray-200 bg-gray-50 pr-3 pl-8 text-xs font-medium text-gray-800 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-50"
+                className="h-10 w-full rounded-xl border border-gray-200 bg-gray-50 pr-3 pl-8 text-xs font-medium text-gray-800 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-50 lg:w-auto"
               >
                 <option value="All">All locations</option>
                 {locations.map((loc) => (
@@ -101,40 +133,36 @@ export function ExploreSection({
               </select>
             </div>
 
+            <div className="relative flex items-center">
+              <StarIcon className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-brand-600" />
+              <select
+                id="explore-rating"
+                aria-label="Filter by minimum rating"
+                value={minRating}
+                onChange={(event) =>
+                  onMinRatingChange(Number(event.target.value))
+                }
+                className="h-10 w-full rounded-xl border border-gray-200 bg-gray-50 pr-3 pl-8 text-xs font-medium text-gray-800 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-50 lg:w-auto"
+              >
+                {RATING_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <select
               id="explore-sort"
               aria-label="Sort recommendations"
               value={sortBy}
               onChange={(event) => setSortBy(event.target.value as SortOption)}
-              className="h-9 rounded-xl border border-gray-200 bg-gray-50 px-3 text-xs font-medium text-gray-800 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-50"
+              className="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-100 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-50 lg:w-auto"
             >
-              <option value="recent">Most recent</option>
-              <option value="rating">Highest rated</option>
-              <option value="reviews">Most reviewed</option>
+              <option value="newest">Sort: Newest</option>
+              <option value="helpful">Sort: Most helpful</option>
             </select>
           </div>
-        </div>
-
-        <div className="mt-5 flex h-12 max-w-2xl items-center rounded-2xl border border-gray-200 bg-gray-50 px-4 transition focus-within:border-brand-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-brand-50">
-          <SearchIcon className="h-4 w-4 shrink-0 text-gray-400" />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
-            placeholder="Try “battery”, “leak repair”, “plumbing”, or “Indiranagar”..."
-            aria-label="Search by title, repair type, category, or location"
-            className="ml-2.5 w-full bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
-          />
-          {query.length > 0 && (
-            <button
-              type="button"
-              onClick={() => onQueryChange('')}
-              className="ml-2 rounded-lg p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
-              aria-label="Clear search"
-            >
-              <CloseIcon className="h-4 w-4" />
-            </button>
-          )}
         </div>
 
         <div className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
@@ -170,6 +198,12 @@ export function ExploreSection({
               {activeLocation}
             </span>
           )}
+          {minRating > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700 ring-1 ring-inset ring-brand-100">
+              <StarIcon className="h-3 w-3" />
+              {minRating.toFixed(1)}+
+            </span>
+          )}
           <span className="rounded-full bg-gray-200/70 px-3 py-1 text-xs font-medium text-gray-600">
             {filteredRecommendations.length}{' '}
             {filteredRecommendations.length === 1 ? 'result' : 'results'}
@@ -194,6 +228,8 @@ export function ExploreSection({
               key={recommendation.id}
               recommendation={recommendation}
               matchedFields={getMatchedFields(recommendation, query)}
+              isHelpful={helpfulIds.includes(recommendation.id)}
+              onToggleHelpful={onToggleHelpful}
             />
           ))}
         </div>
@@ -203,10 +239,10 @@ export function ExploreSection({
             <SearchIcon className="h-5 w-5" />
           </span>
           <p className="mt-3 text-sm font-semibold text-gray-900">
-            No repair recommendations match your search
+            No repair recommendations match your filters
           </p>
           <p className="mt-1 text-xs text-gray-500">
-            Try combining a repair type, category, or location — or reset filters.
+            Try lowering the rating threshold, changing location, or resetting filters.
           </p>
           <button
             type="button"

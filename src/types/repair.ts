@@ -17,6 +17,8 @@ export interface RepairRecommendation {
   neighborhood: string;
   rating: number;
   reviewCount: number;
+  helpfulCount: number;
+  createdAt: number;
   turnaround: string;
   summary: string;
   recommendedBy: string;

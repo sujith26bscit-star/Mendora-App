@@ -1,16 +1,26 @@
 import type { RepairRecommendation } from '../types/repair';
 import type { MatchedField } from '../utils/searchRepairs';
 import { CATEGORY_ICONS } from './categoryIcons';
-import { CheckBadgeIcon, ClockIcon, MapPinIcon, StarIcon } from './Icons';
+import {
+  CheckBadgeIcon,
+  ClockIcon,
+  MapPinIcon,
+  StarIcon,
+  ThumbsUpIcon,
+} from './Icons';
 
 interface RepairCardProps {
   recommendation: RepairRecommendation;
   matchedFields?: MatchedField[];
+  isHelpful?: boolean;
+  onToggleHelpful?: (id: string) => void;
 }
 
 export function RepairCard({
   recommendation,
   matchedFields = [],
+  isHelpful = false,
+  onToggleHelpful,
 }: RepairCardProps) {
   const initial = recommendation.recommendedBy.trim().charAt(0).toUpperCase();
 
@@ -81,7 +91,7 @@ export function RepairCard({
         </div>
       )}
 
-      <div className="mt-5 flex items-center justify-between gap-3 border-t border-gray-100 pt-3.5">
+      <div className="mt-5 flex items-center justify-between gap-2 border-t border-gray-100 pt-3.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <span
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-100"
@@ -94,14 +104,32 @@ export function RepairCard({
               {recommendation.recommendedBy}
             </p>
             <p className="truncate text-[11px] text-gray-500">
-              {recommendation.contributorRole}
+              {recommendation.contributorRole} · {recommendation.postedAt}
             </p>
           </div>
         </div>
 
-        <span className="shrink-0 text-[11px] font-medium text-gray-400">
-          {recommendation.postedAt}
-        </span>
+        {onToggleHelpful ? (
+          <button
+            type="button"
+            onClick={() => onToggleHelpful(recommendation.id)}
+            aria-pressed={isHelpful}
+            aria-label={`Mark helpful (${recommendation.helpfulCount})`}
+            className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold transition ${
+              isHelpful
+                ? 'bg-brand-600 text-white shadow-xs'
+                : 'bg-gray-100 text-gray-600 hover:bg-brand-50 hover:text-brand-700'
+            }`}
+          >
+            <ThumbsUpIcon className="h-3.5 w-3.5" />
+            <span>{recommendation.helpfulCount}</span>
+          </button>
+        ) : (
+          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-gray-500">
+            <ThumbsUpIcon className="h-3.5 w-3.5 text-gray-400" />
+            {recommendation.helpfulCount}
+          </span>
+        )}
       </div>
     </article>
   );

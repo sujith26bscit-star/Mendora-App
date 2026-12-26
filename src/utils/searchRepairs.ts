@@ -1,11 +1,13 @@
 import type { RepairCategory, RepairRecommendation } from '../types/repair';
 
 export type MatchedField = 'Title' | 'Repair type' | 'Category' | 'Location';
+export type SortOption = 'newest' | 'helpful';
 
 export interface RepairSearchFilters {
   query: string;
   category: RepairCategory;
   location: string;
+  minRating: number;
 }
 
 function getTokens(query: string): string[] {
@@ -56,8 +58,9 @@ export function filterRecommendations(
       filters.category === 'All' || item.category === filters.category;
     const matchesLocation =
       filters.location === 'All' || item.neighborhood === filters.location;
+    const matchesRating = item.rating >= filters.minRating;
 
-    if (!matchesCategory || !matchesLocation) {
+    if (!matchesCategory || !matchesLocation || !matchesRating) {
       return false;
     }
 
@@ -77,5 +80,21 @@ export function filterRecommendations(
       .toLowerCase();
 
     return tokens.every((token) => haystack.includes(token));
+  });
+}
+
+export function sortRecommendations(
+  items: RepairRecommendation[],
+  sortBy: SortOption
+): RepairRecommendation[] {
+  return [...items].sort((a, b) => {
+    if (sortBy === 'helpful') {
+      return (
+        b.helpfulCount - a.helpfulCount ||
+        b.rating - a.rating ||
+        b.createdAt - a.createdAt
+      );
+    }
+    return b.createdAt - a.createdAt || b.helpfulCount - a.helpfulCount;
   });
 }

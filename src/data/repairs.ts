@@ -11,6 +11,9 @@ export const REPAIR_CATEGORIES: RepairCategory[] = [
   'Home Repairs',
 ];
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const BASE_TIME = Date.parse('2026-12-26T12:00:00Z');
+
 export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
   {
     id: 'rep-1',
@@ -21,6 +24,8 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     neighborhood: 'Indiranagar',
     rating: 4.9,
     reviewCount: 42,
+    helpfulCount: 38,
+    createdAt: BASE_TIME - 2 * DAY_MS,
     turnaround: 'Same day',
     summary:
       'Replaced a swollen laptop battery and fixed a loose USB-C charging port at half the service-center quote.',
@@ -38,6 +43,8 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     neighborhood: 'Koramangala',
     rating: 4.8,
     reviewCount: 31,
+    helpfulCount: 29,
+    createdAt: BASE_TIME - 3 * DAY_MS,
     turnaround: 'Same day',
     summary:
       'Fixed a leaking kitchen sink trap and low bathroom pressure without tearing out any wall tiles.',
@@ -55,6 +62,8 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     neighborhood: 'BTM Layout',
     rating: 4.7,
     reviewCount: 27,
+    helpfulCount: 21,
+    createdAt: BASE_TIME - 4 * DAY_MS,
     turnaround: 'Same day',
     summary:
       'Safely diagnosed a tripping MCB breaker and replaced worn modular switches with clear upfront pricing.',
@@ -72,6 +81,8 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     neighborhood: 'Jayanagar',
     rating: 4.7,
     reviewCount: 28,
+    helpfulCount: 34,
+    createdAt: BASE_TIME - 5 * DAY_MS,
     turnaround: 'Next day',
     summary:
       'Diagnosed a noisy washing machine drain pump in 15 minutes and carried the genuine spare part on the visit.',
@@ -89,6 +100,8 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     neighborhood: 'HSR Layout',
     rating: 4.6,
     reviewCount: 35,
+    helpfulCount: 41,
+    createdAt: BASE_TIME - 7 * DAY_MS,
     turnaround: 'Same day',
     summary:
       'Honest brake service, scooter tune-ups, and cycle gear indexing without pushing unnecessary replacements.',
@@ -106,6 +119,8 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     neighborhood: 'Malleshwaram',
     rating: 4.9,
     reviewCount: 24,
+    helpfulCount: 19,
+    createdAt: BASE_TIME - 8 * DAY_MS,
     turnaround: '3–5 days',
     summary:
       'Restored two wobbly teak dining chairs and re-caned the seats while keeping the original finish.',
@@ -121,8 +136,10 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     name: 'Cornerstone Handyman',
     category: 'Home Repairs',
     neighborhood: 'Whitefield',
-    rating: 4.8,
+    rating: 4.4,
     reviewCount: 22,
+    helpfulCount: 15,
+    createdAt: BASE_TIME - 14 * DAY_MS,
     turnaround: '1–2 days',
     summary:
       'Re-aligned sticky wooden doors, patched balcony hairline cracks, and sealed window frames before the rains.',
@@ -138,8 +155,10 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     name: 'Pulse Audio & Tech',
     category: 'Electronics',
     neighborhood: 'Whitefield',
-    rating: 4.5,
+    rating: 4.2,
     reviewCount: 16,
+    helpfulCount: 11,
+    createdAt: BASE_TIME - 15 * DAY_MS,
     turnaround: '1–2 days',
     summary:
       'Fixed headphone hinge snaps and bluetooth speaker charging boards with neat solder work.',
