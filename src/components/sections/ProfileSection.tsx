@@ -1,46 +1,66 @@
+import type { AuthUser } from '../../types/auth';
 import type { AppSection } from '../../types/navigation';
 import type { RepairRecommendation } from '../../types/repair';
-import { MapPinIcon, PlusIcon, UserIcon } from '../Icons';
+import { LogOutIcon, MailIcon, PlusIcon } from '../Icons';
 import { RepairCard } from '../RepairCard';
 
 interface ProfileSectionProps {
+  user: AuthUser;
   totalListings: number;
   myRecommendations: RepairRecommendation[];
   onNavigate: (section: AppSection) => void;
+  onSignOut: () => void;
 }
 
 export function ProfileSection({
+  user,
   totalListings,
   myRecommendations,
   onNavigate,
+  onSignOut,
 }: ProfileSectionProps) {
+  const initial = user.name.trim().charAt(0).toUpperCase() || 'M';
+
   return (
     <section className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
       <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-xs sm:p-8">
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-xs">
-              <UserIcon className="h-7 w-7" />
+            <span
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-xl font-bold text-white shadow-xs"
+              aria-hidden="true"
+            >
+              {initial}
             </span>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-gray-900">
-                Community Member
+            <div className="min-w-0">
+              <h1 className="truncate text-xl font-bold tracking-tight text-gray-900">
+                {user.name}
               </h1>
-              <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-gray-500">
-                <MapPinIcon className="h-3.5 w-3.5 text-gray-400" />
-                Local repair contributor
+              <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-gray-500">
+                <MailIcon className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                <span className="truncate">{user.email}</span>
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('add')}
-            className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-xs font-semibold text-white transition hover:bg-brand-700 sm:w-auto"
-          >
-            <PlusIcon className="h-4 w-4" />
-            <span>Add recommendation</span>
-          </button>
+          <div className="flex w-full gap-2 sm:w-auto">
+            <button
+              type="button"
+              onClick={() => onNavigate('add')}
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-xs font-semibold text-white transition hover:bg-brand-700 sm:flex-initial"
+            >
+              <PlusIcon className="h-4 w-4" />
+              <span>Add spot</span>
+            </button>
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 text-xs font-semibold text-gray-600 transition hover:bg-gray-50 hover:text-gray-900"
+            >
+              <LogOutIcon className="h-4 w-4" />
+              <span>Log out</span>
+            </button>
+          </div>
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
