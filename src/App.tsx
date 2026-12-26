@@ -309,7 +309,9 @@ export default function App() {
                 />
               )}
 
-              {activeSection === 'guides' && <GuidesSection />}
+              {activeSection === 'guides' && (
+                <GuidesSection onFindShops={handleSelectCategory} />
+              )}
 
               {activeSection === 'profile' &&
                 (user ? (

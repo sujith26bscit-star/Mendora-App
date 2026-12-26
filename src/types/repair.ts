@@ -41,6 +41,11 @@ export interface RepairRecommendation {
   reviews?: RepairReview[];
 }
 
+export interface RepairGuideStep {
+  title: string;
+  detail: string;
+}
+
 export interface RepairGuide {
   id: string;
   title: string;
@@ -48,5 +53,8 @@ export interface RepairGuide {
   readTime: string;
   difficulty: 'Easy' | 'Moderate';
   summary: string;
-  tips: string[];
+  toolsNeeded: string[];
+  safetyTips: string[];
+  steps: RepairGuideStep[];
+  whenToCallPro: string;
 }
