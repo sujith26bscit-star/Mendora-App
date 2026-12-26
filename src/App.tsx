@@ -16,6 +16,30 @@ import { ProfileSection } from './components/sections/ProfileSection';
 import { RecommendationDetailSection } from './components/sections/RecommendationDetailSection';
 import { REPAIR_GUIDES } from './data/guides';
 import { SAMPLE_RECOMMENDATIONS, SAMPLE_REPORTS } from './data/repairs';
+import { isSupabaseConfigured, supabase } from './lib/supabase';
+import {
+  addBookmarkInDb,
+  createRecommendation,
+  createReportInDb,
+  createReviewInDb,
+  deleteRecommendationInDb,
+  fetchBookmarks,
+  fetchGuideProgressFromDb,
+  fetchRecommendations,
+  fetchReports,
+  fetchUserVotes,
+  getUserProfile,
+  removeBookmarkInDb,
+  signInWithEmail,
+  signOutUser,
+  signUpWithEmail,
+  updateModerationInDb,
+  updateRecommendationInDb,
+  updateReportStatusInDb,
+  updateVerifiedInDb,
+  upsertGuideProgressInDb,
+  upsertVoteInDb,
+} from './services/supabaseService';
 import type { ActivityItem, ActivityType } from './types/activity';
 import type { AuthMode, AuthUser } from './types/auth';
 import type { AppSection } from './types/navigation';
@@ -80,6 +104,88 @@ export default function App() {
   useEffect(() => {
     saveSavedIds(savedIds);
   }, [savedIds]);
+
+  // Sync with Supabase when environment variables are configured
+  useEffect(() => {
+    const client = supabase;
+    if (!isSupabaseConfigured || !client) return;
+
+    let active = true;
+
+    const loadUserScopedData = async (userId: string) => {
+      const [votes, bookmarks, progress, dbReports] = await Promise.all([
+        fetchUserVotes(userId),
+        fetchBookmarks(userId),
+        fetchGuideProgressFromDb(userId),
+        fetchReports(),
+      ]);
+      if (!active) return;
+      setUserVotes(votes);
+      setSavedIds(bookmarks);
+      setGuideStatuses(progress.statuses);
+      setCompletedGuideSteps(progress.steps);
+      setCheckedGuideTools(progress.tools);
+      setReports(dbReports);
+    };
+
+    const hydrate = async () => {
+      const { items, ownerIdsByUser } = await fetchRecommendations();
+      if (!active) return;
+      if (items.length > 0) {
+        setRecommendations(items);
+      }
+
+      const { data: sessionData } = await client.auth.getSession();
+      const sessionUser = sessionData.session?.user;
+      if (sessionUser && active) {
+        const fallbackName =
+          (sessionUser.user_metadata?.name as string | undefined) ||
+          sessionUser.email?.split('@')[0] ||
+          'Member';
+        const profile = await getUserProfile(
+          sessionUser.id,
+          sessionUser.email ?? '',
+          fallbackName
+        );
+        if (!active) return;
+        setUser(profile);
+        setSubmittedIds(
+          Object.entries(ownerIdsByUser)
+            .filter(([, ownerId]) => ownerId === sessionUser.id)
+            .map(([recId]) => recId)
+        );
+        await loadUserScopedData(sessionUser.id);
+      }
+    };
+
+    void hydrate();
+
+    const { data: authSub } = client.auth.onAuthStateChange(
+      (_event, session) => {
+        if (!session?.user) {
+          setUser(null);
+          return;
+        }
+        const fallbackName =
+          (session.user.user_metadata?.name as string | undefined) ||
+          session.user.email?.split('@')[0] ||
+          'Member';
+        void getUserProfile(
+          session.user.id,
+          session.user.email ?? '',
+          fallbackName
+        ).then((profile) => {
+          if (active) setUser(profile);
+        });
+        void loadUserScopedData(session.user.id);
+      }
+    );
+
+    return () => {
+      active = false;
+      authSub.subscription.unsubscribe();
+    };
+  }, []);
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
@@ -194,6 +300,15 @@ export default function App() {
             ? 'in_progress'
             : 'not_started';
       setGuideStatuses((prev) => ({ ...prev, [guideId]: nextStatus }));
+      if (isSupabaseConfigured && user?.id) {
+        void upsertGuideProgressInDb(
+          user.id,
+          guideId,
+          nextStatus,
+          next,
+          checkedGuideTools[guideId] ?? []
+        );
+      }
       if (nextStatus !== (guideStatuses[guideId] ?? 'not_started')) {
         recordActivity(
           'guide',
@@ -205,26 +320,42 @@ export default function App() {
   };
 
   const handleToggleGuideTool = (guideId: string, toolIndex: number) => {
-    setCheckedGuideTools((prev) => {
-      const current = prev[guideId] ?? [];
-      const next = current.includes(toolIndex)
-        ? current.filter((idx) => idx !== toolIndex)
-        : [...current, toolIndex];
-      return { ...prev, [guideId]: next };
-    });
+    const current = checkedGuideTools[guideId] ?? [];
+    const next = current.includes(toolIndex)
+      ? current.filter((idx) => idx !== toolIndex)
+      : [...current, toolIndex];
+    setCheckedGuideTools((prev) => ({ ...prev, [guideId]: next }));
+    if (isSupabaseConfigured && user?.id) {
+      void upsertGuideProgressInDb(
+        user.id,
+        guideId,
+        guideStatuses[guideId] ?? 'not_started',
+        completedGuideSteps[guideId] ?? [],
+        next
+      );
+    }
   };
 
   const handleGuideStatusChange = (guideId: string, status: GuideStatus) => {
     const guide = REPAIR_GUIDES.find((item) => item.id === guideId);
-    setGuideStatuses((prev) => ({ ...prev, [guideId]: status }));
+    const nextSteps =
+      status === 'not_started'
+        ? []
+        : status === 'completed' && guide
+          ? guide.steps.map((_, idx) => idx)
+          : completedGuideSteps[guideId] ?? [];
 
-    if (status === 'not_started') {
-      setCompletedGuideSteps((prev) => ({ ...prev, [guideId]: [] }));
-    } else if (status === 'completed' && guide) {
-      setCompletedGuideSteps((prev) => ({
-        ...prev,
-        [guideId]: guide.steps.map((_, idx) => idx),
-      }));
+    setGuideStatuses((prev) => ({ ...prev, [guideId]: status }));
+    setCompletedGuideSteps((prev) => ({ ...prev, [guideId]: nextSteps }));
+
+    if (isSupabaseConfigured && user?.id) {
+      void upsertGuideProgressInDb(
+        user.id,
+        guideId,
+        status,
+        nextSteps,
+        checkedGuideTools[guideId] ?? []
+      );
     }
 
     if (guide && (guideStatuses[guideId] ?? 'not_started') !== status) {
@@ -247,6 +378,11 @@ export default function App() {
     setSavedIds((prev) =>
       alreadySaved ? prev.filter((item) => item !== id) : [...prev, id]
     );
+    if (isSupabaseConfigured && user?.id) {
+      void (alreadySaved
+        ? removeBookmarkInDb(id, user.id)
+        : addBookmarkInDb(id, user.id));
+    }
     if (target) {
       recordActivity(
         'saved',
@@ -280,6 +416,9 @@ export default function App() {
         `${target.title} — "${review.comment}"`
       );
     }
+    if (isSupabaseConfigured && user?.id) {
+      void createReviewInDb(recommendationId, review, user.id);
+    }
   };
 
   const handleOpenAuth = () => {
@@ -287,12 +426,42 @@ export default function App() {
     handleNavigate('profile');
   };
 
-  const handleAuthenticate = (authenticatedUser: AuthUser) => {
-    setUser(authenticatedUser);
+  const handleAuthenticate = async (payload: {
+    mode: AuthMode;
+    name: string;
+    email: string;
+    password: string;
+  }): Promise<string | null> => {
+    if (isSupabaseConfigured) {
+      const result =
+        payload.mode === 'signup'
+          ? await signUpWithEmail(payload.name, payload.email, payload.password)
+          : await signInWithEmail(payload.email, payload.password);
+
+      if (result.error || !result.user) {
+        return result.error ?? 'Authentication failed.';
+      }
+      setUser(result.user);
+      handleNavigate('profile');
+      return null;
+    }
+
+    const fallbackName =
+      payload.mode === 'signup' && payload.name
+        ? payload.name
+        : (payload.email.split('@')[0] ?? 'Member')
+            .replace(/[._-]+/g, ' ')
+            .replace(/\b\w/g, (ch) => ch.toUpperCase());
+
+    setUser({ name: fallbackName, email: payload.email, role: 'member' });
     handleNavigate('profile');
+    return null;
   };
 
   const handleSignOut = () => {
+    if (isSupabaseConfigured) {
+      void signOutUser();
+    }
     setUser(null);
     setAuthMode('login');
   };
@@ -322,6 +491,9 @@ export default function App() {
 
     const target = recommendations.find((item) => item.id === id);
     setUserVotes((prev) => ({ ...prev, [id]: vote }));
+    if (isSupabaseConfigured && user?.id) {
+      void upsertVoteInDb(id, user.id, vote);
+    }
     if (target) {
       recordActivity(
         'voted',
@@ -356,6 +528,17 @@ export default function App() {
   const handleAddRecommendation = (recommendation: RepairRecommendation) => {
     setRecommendations((prev) => [recommendation, ...prev]);
     setSubmittedIds((prev) => [recommendation.id, ...prev]);
+    if (isSupabaseConfigured && user?.id) {
+      void createRecommendation(recommendation, user.id).then((created) => {
+        if (!created) return;
+        setRecommendations((prev) =>
+          prev.map((item) => (item.id === recommendation.id ? created : item))
+        );
+        setSubmittedIds((prev) =>
+          prev.map((id) => (id === recommendation.id ? created.id : id))
+        );
+      });
+    }
     recordActivity(
       'submitted',
       'Submitted recommendation',
@@ -375,6 +558,9 @@ export default function App() {
     setRecommendations((prev) =>
       prev.map((item) => (item.id === updated.id ? updated : item))
     );
+    if (isSupabaseConfigured) {
+      void updateRecommendationInDb(updated);
+    }
     recordActivity('edited', 'Edited recommendation', updated.title);
     setEditingId(null);
     setSelectedId(updated.id);
@@ -410,14 +596,22 @@ export default function App() {
           : item
       )
     );
+    if (isSupabaseConfigured) {
+      void updateModerationInDb(id, 'approved', true);
+    }
   };
 
   const handleToggleVerify = (id: string) => {
+    const target = recommendations.find((item) => item.id === id);
+    const nextVerified = target ? !target.verified : true;
     setRecommendations((prev) =>
       prev.map((item) =>
-        item.id === id ? { ...item, verified: !item.verified } : item
+        item.id === id ? { ...item, verified: nextVerified } : item
       )
     );
+    if (isSupabaseConfigured) {
+      void updateVerifiedInDb(id, nextVerified);
+    }
   };
 
   const handleDismissReport = (reportId: string) => {
@@ -426,6 +620,9 @@ export default function App() {
         report.id === reportId ? { ...report, status: 'dismissed' } : report
       )
     );
+    if (isSupabaseConfigured) {
+      void updateReportStatusInDb(reportId, 'dismissed');
+    }
   };
 
   const handleResolveReport = (reportId: string) => {
@@ -434,6 +631,9 @@ export default function App() {
         report.id === reportId ? { ...report, status: 'resolved' } : report
       )
     );
+    if (isSupabaseConfigured) {
+      void updateReportStatusInDb(reportId, 'resolved');
+    }
   };
 
   const handleConfirmDelete = () => {
@@ -441,6 +641,9 @@ export default function App() {
     const idToRemove = deletingId;
     const target = recommendations.find((item) => item.id === idToRemove);
     setRecommendations((prev) => prev.filter((item) => item.id !== idToRemove));
+    if (isSupabaseConfigured) {
+      void deleteRecommendationInDb(idToRemove);
+    }
     setReports((prev) =>
       prev.map((report) =>
         report.recommendationId === idToRemove && report.status === 'open'
@@ -495,6 +698,16 @@ export default function App() {
     };
 
     setReports((prev) => [newReport, ...prev]);
+    if (isSupabaseConfigured && user?.id) {
+      void createReportInDb(reportingId, user.id, reason, details).then(
+        (saved) => {
+          if (!saved) return;
+          setReports((prev) =>
+            prev.map((item) => (item.id === newReport.id ? saved : item))
+          );
+        }
+      );
+    }
     if (target) {
       recordActivity(
         'reported',
@@ -658,6 +871,7 @@ export default function App() {
                 ) : (
                   <AuthSection
                     mode={authMode}
+                    supabaseEnabled={isSupabaseConfigured}
                     onModeChange={setAuthMode}
                     onAuthenticate={handleAuthenticate}
                   />
