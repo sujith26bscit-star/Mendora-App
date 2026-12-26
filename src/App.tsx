@@ -23,6 +23,7 @@ export default function App() {
     SAMPLE_RECOMMENDATIONS
   );
   const [exploreCategory, setExploreCategory] = useState<RepairCategory>('All');
+  const [exploreQuery, setExploreQuery] = useState('');
   const [submittedIds, setSubmittedIds] = useState<string[]>([]);
 
   const handleSplashComplete = useCallback(() => {
@@ -56,6 +57,13 @@ export default function App() {
 
   const handleSelectCategory = (category: RepairCategory) => {
     setExploreCategory(category);
+    setExploreQuery('');
+    handleNavigate('explore');
+  };
+
+  const handleDashboardSearch = (query: string) => {
+    setExploreCategory('All');
+    setExploreQuery(query);
     handleNavigate('explore');
   };
 
@@ -79,9 +87,11 @@ export default function App() {
         <main className="flex-1">
           {activeSection === 'home' && (
             <HomeSection
+              user={user}
               recommendations={recommendations}
               onNavigate={handleNavigate}
               onSelectCategory={handleSelectCategory}
+              onSearch={handleDashboardSearch}
             />
           )}
 
@@ -89,7 +99,9 @@ export default function App() {
             <ExploreSection
               recommendations={recommendations}
               activeCategory={exploreCategory}
+              query={exploreQuery}
               onCategoryChange={setExploreCategory}
+              onQueryChange={setExploreQuery}
             />
           )}
 
@@ -98,6 +110,7 @@ export default function App() {
               onAddRecommendation={handleAddRecommendation}
               onViewExplore={() => {
                 setExploreCategory('All');
+                setExploreQuery('');
                 handleNavigate('explore');
               }}
             />

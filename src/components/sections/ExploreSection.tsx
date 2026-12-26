@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { REPAIR_CATEGORIES } from '../../data/repairs';
 import type { RepairCategory, RepairRecommendation } from '../../types/repair';
 import { CATEGORY_ICONS } from '../categoryIcons';
@@ -8,16 +8,18 @@ import { RepairCard } from '../RepairCard';
 interface ExploreSectionProps {
   recommendations: RepairRecommendation[];
   activeCategory: RepairCategory;
+  query: string;
   onCategoryChange: (category: RepairCategory) => void;
+  onQueryChange: (query: string) => void;
 }
 
 export function ExploreSection({
   recommendations,
   activeCategory,
+  query,
   onCategoryChange,
+  onQueryChange,
 }: ExploreSectionProps) {
-  const [query, setQuery] = useState('');
-
   const filteredRecommendations = useMemo(() => {
     const normalized = query.trim().toLowerCase();
 
@@ -50,7 +52,7 @@ export function ExploreSection({
           <input
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => onQueryChange(event.target.value)}
             placeholder="Search shop, neighborhood, or repair type..."
             aria-label="Search repair recommendations"
             className="ml-2.5 w-full bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
@@ -58,7 +60,7 @@ export function ExploreSection({
           {query.length > 0 && (
             <button
               type="button"
-              onClick={() => setQuery('')}
+              onClick={() => onQueryChange('')}
               className="ml-2 rounded-lg p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
               aria-label="Clear search"
             >
@@ -122,7 +124,7 @@ export function ExploreSection({
           <button
             type="button"
             onClick={() => {
-              setQuery('');
+              onQueryChange('');
               onCategoryChange('All');
             }}
             className="mt-4 inline-flex h-10 items-center rounded-full bg-brand-600 px-5 text-xs font-semibold text-white transition hover:bg-brand-700"
