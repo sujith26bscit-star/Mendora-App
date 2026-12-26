@@ -15,6 +15,7 @@ import {
   BookOpenIcon,
   CheckBadgeIcon,
   ClockIcon,
+  FlagIcon,
   LogOutIcon,
   MailIcon,
   MessageIcon,
@@ -35,6 +36,7 @@ const ACTIVITY_ICONS: Record<ActivityType, ReactNode> = {
   voted: <ThumbsUpIcon className="h-4 w-4" />,
   reviewed: <MessageIcon className="h-4 w-4" />,
   guide: <CheckBadgeIcon className="h-4 w-4" />,
+  reported: <FlagIcon className="h-4 w-4" />,
 };
 
 interface ProfileSectionProps {

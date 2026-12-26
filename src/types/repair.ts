@@ -10,6 +10,16 @@ export type RepairCategory =
 
 export type VoteChoice = 'helpful' | 'not_helpful';
 
+export type ReportReason = 'incorrect' | 'duplicate' | 'inappropriate';
+
+export interface RecommendationReport {
+  id: string;
+  recommendationId: string;
+  reason: ReportReason;
+  details: string;
+  createdAt: string;
+}
+
 export interface RepairReview {
   id: string;
   author: string;

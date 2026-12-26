@@ -13,6 +13,7 @@ import {
   CheckBadgeIcon,
   ClockIcon,
   CopyIcon,
+  FlagIcon,
   MailIcon,
   MapPinIcon,
   MessageIcon,
@@ -35,12 +36,14 @@ interface RecommendationDetailSectionProps {
   userVote?: VoteChoice;
   isSaved: boolean;
   isOwner: boolean;
+  isReported: boolean;
   onBack: () => void;
   onVote: (id: string, vote: VoteChoice) => void;
   onToggleSave: (id: string) => void;
   onAddReview: (recommendationId: string, review: RepairReview) => void;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
+  onReport: (id: string) => void;
 }
 
 function getContactHref(contact: string): string | null {
@@ -62,12 +65,14 @@ export function RecommendationDetailSection({
   userVote,
   isSaved,
   isOwner,
+  isReported,
   onBack,
   onVote,
   onToggleSave,
   onAddReview,
   onEdit,
   onDelete,
+  onReport,
 }: RecommendationDetailSectionProps) {
   const [feedback, setFeedback] = useState<string>('');
   const [reviewRating, setReviewRating] = useState<number>(0);
@@ -290,7 +295,7 @@ export function RecommendationDetailSection({
               <span>Share</span>
             </button>
 
-            {isOwner && (
+            {isOwner ? (
               <div className="flex w-full gap-2 pt-2 sm:ml-auto sm:w-auto sm:pt-0">
                 <button
                   type="button"
@@ -309,6 +314,20 @@ export function RecommendationDetailSection({
                   <span>Delete</span>
                 </button>
               </div>
+            ) : (
+              <button
+                type="button"
+                disabled={isReported}
+                onClick={() => onReport(recommendation.id)}
+                className={`inline-flex h-10 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition sm:ml-auto sm:text-sm ${
+                  isReported
+                    ? 'cursor-default bg-gray-100 text-gray-500'
+                    : 'border border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900'
+                }`}
+              >
+                <FlagIcon className="h-4 w-4" />
+                <span>{isReported ? 'Reported' : 'Report'}</span>
+              </button>
             )}
           </div>
 

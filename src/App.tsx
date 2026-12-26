@@ -3,6 +3,7 @@ import { BottomNav } from './components/BottomNav';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { ReportDialog } from './components/ReportDialog';
 import { SplashScreen } from './components/SplashScreen';
 import { AddRecommendationSection } from './components/sections/AddRecommendationSection';
 import { AuthSection } from './components/sections/AuthSection';
@@ -19,9 +20,11 @@ import type { AuthMode, AuthUser } from './types/auth';
 import type { AppSection } from './types/navigation';
 import type {
   GuideStatus,
+  RecommendationReport,
   RepairCategory,
   RepairRecommendation,
   RepairReview,
+  ReportReason,
   VoteChoice,
 } from './types/repair';
 import { loadSavedIds, saveSavedIds } from './utils/bookmarks';
@@ -50,6 +53,9 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [reportingId, setReportingId] = useState<string | null>(null);
+  const [reports, setReports] = useState<RecommendationReport[]>([]);
+  const [reportBanner, setReportBanner] = useState('');
   const [selectedGuideId, setSelectedGuideId] = useState<string | null>(null);
   const [initialGuideProgress] = useState(() => loadGuideProgress());
   const [guideStatuses, setGuideStatuses] = useState<
@@ -115,6 +121,16 @@ export default function App() {
   const deletingRecommendation = useMemo(
     () => recommendations.find((item) => item.id === deletingId) ?? null,
     [recommendations, deletingId]
+  );
+
+  const reportingRecommendation = useMemo(
+    () => recommendations.find((item) => item.id === reportingId) ?? null,
+    [recommendations, reportingId]
+  );
+
+  const reportedIds = useMemo(
+    () => reports.map((report) => report.recommendationId),
+    [reports]
   );
 
   const selectedGuideIndex = useMemo(
@@ -390,7 +406,47 @@ export default function App() {
     if (editingId === idToRemove) {
       setEditingId(null);
     }
+    if (reportingId === idToRemove) {
+      setReportingId(null);
+    }
     setDeletingId(null);
+  };
+
+  const handleRequestReport = (id: string) => {
+    if (submittedIds.includes(id) || reportedIds.includes(id)) return;
+    setReportingId(id);
+  };
+
+  const handleSubmitReport = (reason: ReportReason, details: string) => {
+    if (!reportingId) return;
+    const target = recommendations.find((item) => item.id === reportingId);
+    const reasonLabels: Record<ReportReason, string> = {
+      incorrect: 'Incorrect information',
+      duplicate: 'Duplicate listing',
+      inappropriate: 'Inappropriate content',
+    };
+
+    const newReport: RecommendationReport = {
+      id: `rpt-${Date.now()}`,
+      recommendationId: reportingId,
+      reason,
+      details,
+      createdAt: 'Just now',
+    };
+
+    setReports((prev) => [newReport, ...prev]);
+    if (target) {
+      recordActivity(
+        'reported',
+        `Reported: ${reasonLabels[reason]}`,
+        details ? `${target.title} — ${details}` : target.title
+      );
+    }
+    setReportingId(null);
+    setReportBanner('Thanks — your report has been submitted for review.');
+    window.setTimeout(() => {
+      setReportBanner('');
+    }, 3500);
   };
 
   return (
@@ -406,6 +462,17 @@ export default function App() {
         />
 
         <main className="flex-1">
+          {reportBanner && (
+            <div className="mx-auto max-w-4xl px-4 pt-4 sm:px-6">
+              <div
+                role="status"
+                className="rounded-2xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-center text-xs font-semibold text-brand-800 shadow-xs"
+              >
+                {reportBanner}
+              </div>
+            </div>
+          )}
+
           {selectedRecommendation ? (
             <RecommendationDetailSection
               key={selectedRecommendation.id}
@@ -421,12 +488,14 @@ export default function App() {
               userVote={userVotes[selectedRecommendation.id]}
               isSaved={savedIds.includes(selectedRecommendation.id)}
               isOwner={submittedIds.includes(selectedRecommendation.id)}
+              isReported={reportedIds.includes(selectedRecommendation.id)}
               onBack={() => setSelectedId(null)}
               onVote={handleVote}
               onToggleSave={handleToggleSave}
               onAddReview={handleAddReview}
               onEdit={handleStartEdit}
               onDelete={handleRequestDelete}
+              onReport={handleRequestReport}
             />
           ) : (
             <>
@@ -544,6 +613,14 @@ export default function App() {
             confirmLabel="Delete"
             onConfirm={handleConfirmDelete}
             onCancel={() => setDeletingId(null)}
+          />
+        )}
+
+        {reportingRecommendation && (
+          <ReportDialog
+            recommendationTitle={reportingRecommendation.title}
+            onSubmit={handleSubmitReport}
+            onCancel={() => setReportingId(null)}
           />
         )}
       </div>

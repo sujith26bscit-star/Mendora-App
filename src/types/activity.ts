@@ -5,7 +5,8 @@ export type ActivityType =
   | 'saved'
   | 'voted'
   | 'reviewed'
-  | 'guide';
+  | 'guide'
+  | 'reported';
 
 export interface ActivityItem {
   id: string;
