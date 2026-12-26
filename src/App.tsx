@@ -14,6 +14,7 @@ import { ProfileSection } from './components/sections/ProfileSection';
 import { RecommendationDetailSection } from './components/sections/RecommendationDetailSection';
 import { REPAIR_GUIDES } from './data/guides';
 import { SAMPLE_RECOMMENDATIONS } from './data/repairs';
+import type { ActivityItem, ActivityType } from './types/activity';
 import type { AuthMode, AuthUser } from './types/auth';
 import type { AppSection } from './types/navigation';
 import type {
@@ -24,6 +25,7 @@ import type {
   VoteChoice,
 } from './types/repair';
 import {
+  getGuideStatusLabel,
   loadGuideProgress,
   saveGuideProgress,
 } from './utils/guideProgress';
@@ -43,6 +45,7 @@ export default function App() {
   const [userVotes, setUserVotes] = useState<Record<string, VoteChoice>>({});
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [submittedIds, setSubmittedIds] = useState<string[]>([]);
+  const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -66,21 +69,32 @@ export default function App() {
     });
   }, [guideStatuses, completedGuideSteps, checkedGuideTools]);
 
-  const completedGuidesCount = useMemo(
-    () =>
-      REPAIR_GUIDES.filter(
-        (guide) => guideStatuses[guide.id] === 'completed'
-      ).length,
-    [guideStatuses]
-  );
-
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
   }, []);
 
+  const recordActivity = useCallback(
+    (type: ActivityType, title: string, detail: string) => {
+      const timestamp = new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      setActivities((prev) => [
+        { id: `act-${Date.now()}-${prev.length}`, type, title, detail, timestamp },
+        ...prev.slice(0, 19),
+      ]);
+    },
+    []
+  );
+
   const myRecommendations = useMemo(
     () => recommendations.filter((item) => submittedIds.includes(item.id)),
     [recommendations, submittedIds]
+  );
+
+  const savedRecommendations = useMemo(
+    () => recommendations.filter((item) => savedIds.includes(item.id)),
+    [recommendations, savedIds]
   );
 
   const selectedRecommendation = useMemo(
@@ -145,6 +159,13 @@ export default function App() {
             ? 'in_progress'
             : 'not_started';
       setGuideStatuses((prev) => ({ ...prev, [guideId]: nextStatus }));
+      if (nextStatus !== (guideStatuses[guideId] ?? 'not_started')) {
+        recordActivity(
+          'guide',
+          `Guide marked ${getGuideStatusLabel(nextStatus)}`,
+          guide.title
+        );
+      }
     }
   };
 
@@ -170,6 +191,14 @@ export default function App() {
         [guideId]: guide.steps.map((_, idx) => idx),
       }));
     }
+
+    if (guide && (guideStatuses[guideId] ?? 'not_started') !== status) {
+      recordActivity(
+        'guide',
+        `Guide marked ${getGuideStatusLabel(status)}`,
+        guide.title
+      );
+    }
   };
 
   const handleSelectRecommendation = (id: string) => {
@@ -178,12 +207,22 @@ export default function App() {
   };
 
   const handleToggleSave = (id: string) => {
+    const alreadySaved = savedIds.includes(id);
+    const target = recommendations.find((item) => item.id === id);
     setSavedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      alreadySaved ? prev.filter((item) => item !== id) : [...prev, id]
     );
+    if (target) {
+      recordActivity(
+        'saved',
+        alreadySaved ? 'Removed saved repair' : 'Saved a repair spot',
+        target.title
+      );
+    }
   };
 
   const handleAddReview = (recommendationId: string, review: RepairReview) => {
+    const target = recommendations.find((item) => item.id === recommendationId);
     setRecommendations((prev) =>
       prev.map((item) => {
         if (item.id !== recommendationId) return item;
@@ -199,6 +238,13 @@ export default function App() {
         };
       })
     );
+    if (target) {
+      recordActivity(
+        'reviewed',
+        `Rated ${review.rating}/5 stars`,
+        `${target.title} — "${review.comment}"`
+      );
+    }
   };
 
   const handleOpenAuth = () => {
@@ -239,7 +285,15 @@ export default function App() {
       return;
     }
 
+    const target = recommendations.find((item) => item.id === id);
     setUserVotes((prev) => ({ ...prev, [id]: vote }));
+    if (target) {
+      recordActivity(
+        'voted',
+        vote === 'helpful' ? 'Voted Helpful' : 'Voted Not Helpful',
+        target.title
+      );
+    }
     setRecommendations((prev) =>
       prev.map((item) => {
         if (item.id !== id) return item;
@@ -267,6 +321,11 @@ export default function App() {
   const handleAddRecommendation = (recommendation: RepairRecommendation) => {
     setRecommendations((prev) => [recommendation, ...prev]);
     setSubmittedIds((prev) => [recommendation.id, ...prev]);
+    recordActivity(
+      'submitted',
+      'Submitted recommendation',
+      `${recommendation.title} (${recommendation.neighborhood})`
+    );
   };
 
   const handleStartEdit = (id: string) => {
@@ -281,6 +340,7 @@ export default function App() {
     setRecommendations((prev) =>
       prev.map((item) => (item.id === updated.id ? updated : item))
     );
+    recordActivity('edited', 'Edited recommendation', updated.title);
     setEditingId(null);
     setSelectedId(updated.id);
     setActiveSection(user ? 'profile' : 'explore');
@@ -306,7 +366,11 @@ export default function App() {
   const handleConfirmDelete = () => {
     if (!deletingId) return;
     const idToRemove = deletingId;
+    const target = recommendations.find((item) => item.id === idToRemove);
     setRecommendations((prev) => prev.filter((item) => item.id !== idToRemove));
+    if (target) {
+      recordActivity('deleted', 'Deleted recommendation', target.title);
+    }
     setSubmittedIds((prev) => prev.filter((id) => id !== idToRemove));
     setSavedIds((prev) => prev.filter((id) => id !== idToRemove));
     setUserVotes((prev) => {
@@ -436,16 +500,19 @@ export default function App() {
                 (user ? (
                   <ProfileSection
                     user={user}
-                    totalListings={recommendations.length}
                     myRecommendations={myRecommendations}
-                    savedCount={savedIds.length}
-                    completedGuidesCount={completedGuidesCount}
-                    totalGuidesCount={REPAIR_GUIDES.length}
+                    savedRecommendations={savedRecommendations}
+                    allGuides={REPAIR_GUIDES}
+                    guideStatuses={guideStatuses}
+                    completedSteps={completedGuideSteps}
+                    activities={activities}
                     onNavigate={handleNavigate}
                     onSignOut={handleSignOut}
                     onSelectRecommendation={handleSelectRecommendation}
                     onEditRecommendation={handleStartEdit}
                     onDeleteRecommendation={handleRequestDelete}
+                    onToggleSave={handleToggleSave}
+                    onSelectGuide={handleSelectGuide}
                   />
                 ) : (
                   <AuthSection
