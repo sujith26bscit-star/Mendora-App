@@ -32,3 +32,32 @@
     display: none;
   }
 }
+
+@keyframes splash-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes splash-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@utility animate-splash-pop {
+  animation: splash-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility animate-splash-progress {
+  transform-origin: left center;
+  animation: splash-progress 1.8s ease-out both;
+}
