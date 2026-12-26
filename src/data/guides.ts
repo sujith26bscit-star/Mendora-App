@@ -31,30 +31,44 @@ export const REPAIR_GUIDES: RepairGuide[] = [
   },
   {
     id: 'guide-3',
-    title: 'Getting the best tailor or cobbler mend',
-    category: 'Clothing & Shoes',
+    title: 'Spotting hidden sink and pipe leaks early',
+    category: 'Plumbing',
     readTime: '3 min read',
     difficulty: 'Easy',
     summary:
-      'How to prep denim, jackets, and leather boots so repairs last through daily wear.',
+      'Catch slow drips under cabinets before they cause swelling or damp patches.',
     tips: [
-      'Wash garments before drop-off so reinforcement patches bond evenly.',
-      'Ask for color-matched darning thread for visible knee or seam repairs.',
-      'For shoes, replacing worn heel tips early prevents midsole damage.',
+      'Wrap a dry paper towel around the U-trap joint to reveal hairline drips.',
+      'Shut off the angle valve before tightening loose compression nuts.',
+      'Share a clear photo of the fitting so the plumber brings the right washer.',
     ],
   },
   {
     id: 'guide-4',
-    title: 'Basic bike tune-up vs shop service',
-    category: 'Bicycles',
+    title: 'Basic vehicle checks before workshop visits',
+    category: 'Vehicles',
     readTime: '5 min read',
     difficulty: 'Moderate',
     summary:
-      'Know what you can handle at home and when to visit a local bicycle workshop.',
+      'Simple prep steps that save time and help mechanics diagnose noises accurately.',
     tips: [
-      'Wipe and re-lube the chain every 150–200 km to extend drivetrain life.',
-      'Check brake pad wear indicators before wet-weather rides.',
-      'Leave wheel truing and hydraulic brake bleeds to a specialist bench.',
+      'Note whether squeaks or vibrations happen while braking, turning, or idling.',
+      'Check tire pressure and fluid levels on a flat surface when the engine is cool.',
+      'Ask for replaced parts to be shown before disposal.',
+    ],
+  },
+  {
+    id: 'guide-5',
+    title: 'When a breaker keeps tripping',
+    category: 'Electrical',
+    readTime: '3 min read',
+    difficulty: 'Easy',
+    summary:
+      'Safely narrow down overloaded outlets before calling a licensed electrician.',
+    tips: [
+      'Unplug high-wattage appliances on that line and test resetting the breaker once.',
+      'Never force a warm switch or repeatedly reset a breaker that trips immediately.',
+      'Label your main panel circuits once the electrician confirms the mapping.',
     ],
   },
 ];

@@ -3,7 +3,7 @@ import { REPAIR_CATEGORIES } from '../../data/repairs';
 import type { AuthUser } from '../../types/auth';
 import type { AppSection } from '../../types/navigation';
 import type { RepairCategory, RepairRecommendation } from '../../types/repair';
-import { CATEGORY_ICONS } from '../categoryIcons';
+import { CATEGORY_DESCRIPTIONS, CATEGORY_ICONS } from '../categoryIcons';
 import {
   ArrowRightIcon,
   CheckBadgeIcon,
@@ -16,7 +16,7 @@ import {
 } from '../Icons';
 import { RepairCard } from '../RepairCard';
 
-const QUICK_SEARCHES = ['Battery', 'Washing machine', 'Denim', 'Brake'];
+const QUICK_SEARCHES = ['Battery', 'Leaking', 'Washing machine', 'Brake'];
 
 interface HomeSectionProps {
   user: AuthUser | null;
@@ -170,7 +170,7 @@ export function HomeSection({
       <section>
         <div className="mb-3.5 flex items-center justify-between gap-4">
           <h2 className="text-lg font-semibold tracking-tight text-gray-900">
-            Category shortcuts
+            Repair categories
           </h2>
           <button
             type="button"
@@ -182,30 +182,67 @@ export function HomeSection({
           </button>
         </div>
 
-        <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {browseCategories.map((category) => {
             const count = categoryCounts.get(category) ?? 0;
+            const shopCategory = category as Exclude<RepairCategory, 'All'>;
             return (
               <button
                 key={category}
                 type="button"
                 onClick={() => onSelectCategory(category)}
-                className="flex min-w-[148px] shrink-0 items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3.5 text-left shadow-xs transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-sm sm:min-w-0"
+                className="group flex h-full flex-col justify-between rounded-2xl border border-gray-200 bg-white p-4 text-left shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-brand-50"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                  {CATEGORY_ICONS[category]}
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-gray-900 sm:text-sm">
-                    {category}
-                  </p>
-                  <p className="text-[11px] text-gray-500">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
+                    {CATEGORY_ICONS[category]}
+                  </span>
+                  <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-medium text-gray-600">
                     {count} {count === 1 ? 'shop' : 'shops'}
+                  </span>
+                </div>
+
+                <div className="mt-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-gray-900 group-hover:text-brand-700">
+                      {category}
+                    </h3>
+                    <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600" />
+                  </div>
+                  <p className="mt-0.5 text-xs text-gray-500">
+                    {CATEGORY_DESCRIPTIONS[shopCategory]}
                   </p>
                 </div>
               </button>
             );
           })}
+
+          <button
+            type="button"
+            onClick={() => onSelectCategory('All')}
+            className="group flex h-full flex-col justify-between rounded-2xl border border-dashed border-brand-200 bg-brand-50/50 p-4 text-left transition duration-200 hover:-translate-y-0.5 hover:border-brand-400 hover:bg-brand-50 focus:outline-none focus:ring-4 focus:ring-brand-50"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-xs">
+                {CATEGORY_ICONS.All}
+              </span>
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-brand-700 ring-1 ring-inset ring-brand-100">
+                {recommendations.length} total
+              </span>
+            </div>
+
+            <div className="mt-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-brand-800">
+                  Browse all
+                </h3>
+                <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-brand-500 transition group-hover:translate-x-0.5 group-hover:text-brand-700" />
+              </div>
+              <p className="mt-0.5 text-xs text-brand-700/80">
+                View every local listing
+              </p>
+            </div>
+          </button>
         </div>
       </section>
 

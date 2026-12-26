@@ -3,10 +3,12 @@ import type { RepairCategory, RepairRecommendation } from '../types/repair';
 export const REPAIR_CATEGORIES: RepairCategory[] = [
   'All',
   'Electronics',
+  'Plumbing',
+  'Electrical',
   'Appliances',
-  'Clothing & Shoes',
-  'Bicycles',
+  'Vehicles',
   'Furniture',
+  'Home Repairs',
 ];
 
 export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
@@ -25,6 +27,32 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
   },
   {
     id: 'rep-2',
+    name: 'ClearFlow Plumbing Co.',
+    category: 'Plumbing',
+    neighborhood: 'Koramangala',
+    rating: 4.8,
+    reviewCount: 31,
+    turnaround: 'Same day',
+    summary:
+      'Fixed a leaking kitchen sink trap and low bathroom pressure without tearing out any wall tiles.',
+    recommendedBy: 'Meera P.',
+    verified: true,
+  },
+  {
+    id: 'rep-3',
+    name: 'BrightLine Electricals',
+    category: 'Electrical',
+    neighborhood: 'BTM Layout',
+    rating: 4.7,
+    reviewCount: 27,
+    turnaround: 'Same day',
+    summary:
+      'Safely diagnosed a tripping MCB breaker and replaced worn modular switches with clear upfront pricing.',
+    recommendedBy: 'Sanjay D.',
+    verified: true,
+  },
+  {
+    id: 'rep-4',
     name: 'SteadySpin Appliances',
     category: 'Appliances',
     neighborhood: 'Jayanagar',
@@ -37,33 +65,20 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     verified: true,
   },
   {
-    id: 'rep-3',
-    name: 'Stitch & Sole Studio',
-    category: 'Clothing & Shoes',
-    neighborhood: 'Koramangala',
-    rating: 4.8,
-    reviewCount: 35,
-    turnaround: '2–3 days',
-    summary:
-      'Clean invisible mending for denim tears and durable rubber sole replacements for leather boots.',
-    recommendedBy: 'Meera P.',
-    verified: true,
-  },
-  {
-    id: 'rep-4',
-    name: 'GreenGear Cycle Works',
-    category: 'Bicycles',
+    id: 'rep-5',
+    name: 'GreenGear Auto & Cycle',
+    category: 'Vehicles',
     neighborhood: 'HSR Layout',
     rating: 4.6,
-    reviewCount: 19,
+    reviewCount: 35,
     turnaround: 'Same day',
     summary:
-      'Honest tune-ups without pushing unnecessary upgrades. Great for gear indexing and hydraulic brake bleeds.',
+      'Honest brake service, scooter tune-ups, and cycle gear indexing without pushing unnecessary replacements.',
     recommendedBy: 'Karthik S.',
     verified: false,
   },
   {
-    id: 'rep-5',
+    id: 'rep-6',
     name: 'Oak & Joinery Workshop',
     category: 'Furniture',
     neighborhood: 'Malleshwaram',
@@ -76,7 +91,20 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     verified: true,
   },
   {
-    id: 'rep-6',
+    id: 'rep-7',
+    name: 'Cornerstone Handyman',
+    category: 'Home Repairs',
+    neighborhood: 'Whitefield',
+    rating: 4.8,
+    reviewCount: 22,
+    turnaround: '1–2 days',
+    summary:
+      'Re-aligned sticky wooden doors, patched balcony hairline cracks, and sealed window frames before the rains.',
+    recommendedBy: 'Vikram R.',
+    verified: true,
+  },
+  {
+    id: 'rep-8',
     name: 'Pulse Audio & Tech',
     category: 'Electronics',
     neighborhood: 'Whitefield',
@@ -85,7 +113,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     turnaround: '1–2 days',
     summary:
       'Fixed headphone hinge snaps and bluetooth speaker charging boards with neat solder work.',
-    recommendedBy: 'Vikram R.',
+    recommendedBy: 'Neha T.',
     verified: false,
   },
 ];

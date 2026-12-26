@@ -1,10 +1,12 @@
 export type RepairCategory =
   | 'All'
   | 'Electronics'
+  | 'Plumbing'
+  | 'Electrical'
   | 'Appliances'
-  | 'Clothing & Shoes'
-  | 'Bicycles'
-  | 'Furniture';
+  | 'Vehicles'
+  | 'Furniture'
+  | 'Home Repairs';
 
 export interface RepairRecommendation {
   id: string;
