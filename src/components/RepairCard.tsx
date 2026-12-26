@@ -5,6 +5,7 @@ import {
   CheckBadgeIcon,
   ClockIcon,
   MapPinIcon,
+  PhoneIcon,
   StarIcon,
   ThumbsUpIcon,
 } from './Icons';
@@ -25,7 +26,16 @@ export function RepairCard({
   const initial = recommendation.recommendedBy.trim().charAt(0).toUpperCase();
 
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md">
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md">
+      {recommendation.imageUrl && (
+        <img
+          src={recommendation.imageUrl}
+          alt={recommendation.title}
+          className="h-40 w-full border-b border-gray-100 object-cover"
+        />
+      )}
+
+      <div className="flex flex-1 flex-col p-5">
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 ring-1 ring-inset ring-brand-100">
           {CATEGORY_ICONS[recommendation.category]}
@@ -71,6 +81,12 @@ export function RepairCard({
           <ClockIcon className="h-3.5 w-3.5 text-gray-400" />
           {recommendation.turnaround}
         </span>
+        {recommendation.contact && (
+          <span className="inline-flex items-center gap-1 text-gray-600">
+            <PhoneIcon className="h-3.5 w-3.5 text-brand-600" />
+            <span className="max-w-[160px] truncate">{recommendation.contact}</span>
+          </span>
+        )}
       </div>
 
       <p className="mt-3 flex-1 text-sm leading-relaxed text-gray-600">
@@ -130,6 +146,7 @@ export function RepairCard({
             {recommendation.helpfulCount}
           </span>
         )}
+      </div>
       </div>
     </article>
   );

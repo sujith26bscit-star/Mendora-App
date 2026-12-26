@@ -21,6 +21,8 @@ export interface RepairRecommendation {
   createdAt: number;
   turnaround: string;
   summary: string;
+  contact?: string;
+  imageUrl?: string;
   recommendedBy: string;
   contributorRole: string;
   postedAt: string;

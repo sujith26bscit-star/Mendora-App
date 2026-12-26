@@ -140,6 +140,7 @@ export default function App() {
 
           {activeSection === 'add' && (
             <AddRecommendationSection
+              user={user}
               onAddRecommendation={handleAddRecommendation}
               onViewExplore={() => {
                 setExploreCategory('All');
