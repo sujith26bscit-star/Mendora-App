@@ -26,18 +26,22 @@ const QUICK_SEARCHES = [
 interface HomeSectionProps {
   user: AuthUser | null;
   recommendations: RepairRecommendation[];
+  savedIds: string[];
   onNavigate: (section: AppSection) => void;
   onSelectCategory: (category: RepairCategory) => void;
   onSearch: (query: string) => void;
+  onToggleSave: (id: string) => void;
   onSelectRecommendation: (id: string) => void;
 }
 
 export function HomeSection({
   user,
   recommendations,
+  savedIds,
   onNavigate,
   onSelectCategory,
   onSearch,
+  onToggleSave,
   onSelectRecommendation,
 }: HomeSectionProps) {
   const [searchInput, setSearchInput] = useState('');
@@ -336,6 +340,8 @@ export function HomeSection({
             <RepairCard
               key={recommendation.id}
               recommendation={recommendation}
+              isSaved={savedIds.includes(recommendation.id)}
+              onToggleSave={onToggleSave}
               onSelect={onSelectRecommendation}
             />
           ))}

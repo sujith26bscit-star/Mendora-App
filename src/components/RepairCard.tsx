@@ -2,6 +2,7 @@ import type { RepairRecommendation, VoteChoice } from '../types/repair';
 import type { MatchedField } from '../utils/searchRepairs';
 import { CATEGORY_ICONS } from './categoryIcons';
 import {
+  BookmarkIcon,
   CheckBadgeIcon,
   ClockIcon,
   MapPinIcon,
@@ -17,7 +18,9 @@ interface RepairCardProps {
   recommendation: RepairRecommendation;
   matchedFields?: MatchedField[];
   userVote?: VoteChoice;
+  isSaved?: boolean;
   onVote?: (id: string, vote: VoteChoice) => void;
+  onToggleSave?: (id: string) => void;
   onSelect?: (id: string) => void;
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
@@ -27,7 +30,9 @@ export function RepairCard({
   recommendation,
   matchedFields = [],
   userVote,
+  isSaved = false,
   onVote,
+  onToggleSave,
   onSelect,
   onEdit,
   onDelete,
@@ -70,12 +75,34 @@ export function RepairCard({
           <span>{recommendation.category}</span>
         </span>
 
-        <div className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gray-50 px-2.5 py-1 text-xs font-semibold text-gray-800 ring-1 ring-inset ring-gray-200">
-          <StarIcon className="h-3.5 w-3.5 text-brand-600" />
-          <span>{recommendation.rating.toFixed(1)}</span>
-          <span className="font-normal text-gray-400">
-            ({recommendation.reviewCount})
-          </span>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <div className="inline-flex items-center gap-1 rounded-full bg-gray-50 px-2.5 py-1 text-xs font-semibold text-gray-800 ring-1 ring-inset ring-gray-200">
+            <StarIcon className="h-3.5 w-3.5 text-brand-600" />
+            <span>{recommendation.rating.toFixed(1)}</span>
+            <span className="font-normal text-gray-400">
+              ({recommendation.reviewCount})
+            </span>
+          </div>
+
+          {onToggleSave && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                onToggleSave(recommendation.id);
+              }}
+              aria-pressed={isSaved}
+              aria-label={isSaved ? 'Remove bookmark' : 'Save bookmark'}
+              title={isSaved ? 'Saved — click to remove' : 'Save recommendation'}
+              className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition ${
+                isSaved
+                  ? 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200'
+                  : 'bg-gray-50 text-gray-400 ring-1 ring-inset ring-gray-200 hover:bg-brand-50 hover:text-brand-600'
+              }`}
+            >
+              <BookmarkIcon className="h-3.5 w-3.5" filled={isSaved} />
+            </button>
+          )}
         </div>
       </div>
 

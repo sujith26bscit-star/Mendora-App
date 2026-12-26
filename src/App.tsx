@@ -24,6 +24,7 @@ import type {
   RepairReview,
   VoteChoice,
 } from './types/repair';
+import { loadSavedIds, saveSavedIds } from './utils/bookmarks';
 import {
   getGuideStatusLabel,
   loadGuideProgress,
@@ -43,7 +44,7 @@ export default function App() {
   const [exploreMinRating, setExploreMinRating] = useState(0);
   const [exploreQuery, setExploreQuery] = useState('');
   const [userVotes, setUserVotes] = useState<Record<string, VoteChoice>>({});
-  const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [savedIds, setSavedIds] = useState<string[]>(() => loadSavedIds());
   const [submittedIds, setSubmittedIds] = useState<string[]>([]);
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -68,6 +69,10 @@ export default function App() {
       tools: checkedGuideTools,
     });
   }, [guideStatuses, completedGuideSteps, checkedGuideTools]);
+
+  useEffect(() => {
+    saveSavedIds(savedIds);
+  }, [savedIds]);
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
@@ -429,9 +434,11 @@ export default function App() {
                 <HomeSection
                   user={user}
                   recommendations={recommendations}
+                  savedIds={savedIds}
                   onNavigate={handleNavigate}
                   onSelectCategory={handleSelectCategory}
                   onSearch={handleDashboardSearch}
+                  onToggleSave={handleToggleSave}
                   onSelectRecommendation={handleSelectRecommendation}
                 />
               )}
@@ -444,11 +451,13 @@ export default function App() {
                   minRating={exploreMinRating}
                   query={exploreQuery}
                   userVotes={userVotes}
+                  savedIds={savedIds}
                   onCategoryChange={setExploreCategory}
                   onLocationChange={setExploreLocation}
                   onMinRatingChange={setExploreMinRating}
                   onQueryChange={setExploreQuery}
                   onVote={handleVote}
+                  onToggleSave={handleToggleSave}
                   onSelectRecommendation={handleSelectRecommendation}
                 />
               )}

@@ -13,7 +13,13 @@ import {
   type SortOption,
 } from '../../utils/searchRepairs';
 import { CATEGORY_ICONS } from '../categoryIcons';
-import { CloseIcon, MapPinIcon, SearchIcon, StarIcon } from '../Icons';
+import {
+  BookmarkIcon,
+  CloseIcon,
+  MapPinIcon,
+  SearchIcon,
+  StarIcon,
+} from '../Icons';
 import { RepairCard } from '../RepairCard';
 
 const RATING_OPTIONS = [
@@ -30,11 +36,13 @@ interface ExploreSectionProps {
   minRating: number;
   query: string;
   userVotes: Record<string, VoteChoice>;
+  savedIds: string[];
   onCategoryChange: (category: RepairCategory) => void;
   onLocationChange: (location: string) => void;
   onMinRatingChange: (minRating: number) => void;
   onQueryChange: (query: string) => void;
   onVote: (id: string, vote: VoteChoice) => void;
+  onToggleSave: (id: string) => void;
   onSelectRecommendation: (id: string) => void;
 }
 
@@ -45,14 +53,17 @@ export function ExploreSection({
   minRating,
   query,
   userVotes,
+  savedIds,
   onCategoryChange,
   onLocationChange,
   onMinRatingChange,
   onQueryChange,
   onVote,
+  onToggleSave,
   onSelectRecommendation,
 }: ExploreSectionProps) {
   const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const [savedOnly, setSavedOnly] = useState(false);
 
   const locations = useMemo(
     () => getLocations(recommendations),
@@ -67,13 +78,27 @@ export function ExploreSection({
       minRating,
     });
 
-    return sortRecommendations(filtered, sortBy);
-  }, [activeCategory, activeLocation, minRating, query, recommendations, sortBy]);
+    const scoped = savedOnly
+      ? filtered.filter((item) => savedIds.includes(item.id))
+      : filtered;
+
+    return sortRecommendations(scoped, sortBy);
+  }, [
+    activeCategory,
+    activeLocation,
+    minRating,
+    query,
+    recommendations,
+    savedIds,
+    savedOnly,
+    sortBy,
+  ]);
 
   const hasActiveFilters =
     activeCategory !== 'All' ||
     activeLocation !== 'All' ||
     minRating > 0 ||
+    savedOnly ||
     query.trim().length > 0;
 
   const resetAllFilters = () => {
@@ -81,6 +106,7 @@ export function ExploreSection({
     onCategoryChange('All');
     onLocationChange('All');
     onMinRatingChange(0);
+    setSavedOnly(false);
   };
 
   return (
@@ -120,7 +146,7 @@ export function ExploreSection({
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:flex lg:shrink-0 lg:items-center">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:flex lg:shrink-0 lg:items-center">
             <div className="relative flex items-center">
               <MapPinIcon className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-gray-400" />
               <select
@@ -168,6 +194,20 @@ export function ExploreSection({
               <option value="newest">Sort: Newest</option>
               <option value="helpful">Sort: Most helpful</option>
             </select>
+
+            <button
+              type="button"
+              onClick={() => setSavedOnly((prev) => !prev)}
+              aria-pressed={savedOnly}
+              className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition ${
+                savedOnly
+                  ? 'bg-brand-600 text-white shadow-xs'
+                  : 'border border-gray-200 bg-white text-gray-700 hover:border-brand-200 hover:bg-brand-50/60 hover:text-brand-700'
+              }`}
+            >
+              <BookmarkIcon className="h-3.5 w-3.5" filled={savedOnly} />
+              <span>Saved ({savedIds.length})</span>
+            </button>
           </div>
         </div>
 
@@ -235,7 +275,9 @@ export function ExploreSection({
               recommendation={recommendation}
               matchedFields={getMatchedFields(recommendation, query)}
               userVote={userVotes[recommendation.id]}
+              isSaved={savedIds.includes(recommendation.id)}
               onVote={onVote}
+              onToggleSave={onToggleSave}
               onSelect={onSelectRecommendation}
             />
           ))}
