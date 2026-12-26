@@ -1,4 +1,9 @@
-import type { RepairCategory, RepairGuide } from '../../types/repair';
+import type {
+  GuideStatus,
+  RepairCategory,
+  RepairGuide,
+} from '../../types/repair';
+import { getGuideStatusLabel } from '../../utils/guideProgress';
 import { CATEGORY_ICONS } from '../categoryIcons';
 import {
   ArrowLeftIcon,
@@ -9,35 +14,42 @@ import {
   ShieldIcon,
 } from '../Icons';
 
+const STATUS_OPTIONS: GuideStatus[] = [
+  'not_started',
+  'in_progress',
+  'completed',
+];
+
 interface GuideDetailSectionProps {
   guide: RepairGuide;
+  status: GuideStatus;
   doneStepIndices: number[];
   checkedToolIndices: number[];
-  isCompleted: boolean;
   previousGuide: RepairGuide | null;
   nextGuide: RepairGuide | null;
   onBack: () => void;
   onToggleStep: (guideId: string, stepIndex: number) => void;
   onToggleTool: (guideId: string, toolIndex: number) => void;
-  onToggleComplete: (guideId: string) => void;
+  onStatusChange: (guideId: string, status: GuideStatus) => void;
   onSelectGuide: (guideId: string) => void;
   onFindShops: (category: RepairCategory) => void;
 }
 
 export function GuideDetailSection({
   guide,
+  status,
   doneStepIndices,
   checkedToolIndices,
-  isCompleted,
   previousGuide,
   nextGuide,
   onBack,
   onToggleStep,
   onToggleTool,
-  onToggleComplete,
+  onStatusChange,
   onSelectGuide,
   onFindShops,
 }: GuideDetailSectionProps) {
+  const isCompleted = status === 'completed';
   const totalSteps = guide.steps.length;
   const completedStepCount = doneStepIndices.length;
   const progressPercent = isCompleted
@@ -46,15 +58,9 @@ export function GuideDetailSection({
       ? Math.round((completedStepCount / totalSteps) * 100)
       : 0;
 
-  const statusLabel = isCompleted
-    ? 'Completed'
-    : completedStepCount > 0
-      ? 'In progress'
-      : 'Not started';
-
   const statusStyle = isCompleted
     ? 'bg-brand-600 text-white'
-    : completedStepCount > 0
+    : status === 'in_progress'
       ? 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200'
       : 'bg-gray-100 text-gray-600';
 
@@ -75,7 +81,7 @@ export function GuideDetailSection({
           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${statusStyle}`}
         >
           {isCompleted && <CheckBadgeIcon className="h-3.5 w-3.5" />}
-          <span>{statusLabel}</span>
+          <span>{getGuideStatusLabel(status)}</span>
         </span>
       </div>
 
@@ -224,35 +230,52 @@ export function GuideDetailSection({
           </ol>
         </div>
 
-        {/* Completion status bar */}
-        <div className="mt-7 flex flex-col gap-3 rounded-2xl border border-gray-200 bg-gray-50 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Completion status
-            </p>
-            <p className="mt-0.5 text-sm font-semibold text-gray-900">
-              {isCompleted
-                ? 'Guide completed — great job keeping it running.'
-                : completedStepCount === totalSteps
-                  ? 'All steps checked! Mark this guide complete.'
-                  : `${totalSteps - completedStepCount} ${
-                      totalSteps - completedStepCount === 1 ? 'step' : 'steps'
-                    } remaining`}
-            </p>
+        {/* 3-state learning progress selector */}
+        <div className="mt-7 rounded-2xl border border-gray-200 bg-gray-50 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                Learning progress
+              </p>
+              <p className="mt-0.5 text-xs text-gray-500">
+                Saved automatically on this device.
+              </p>
+            </div>
+            <span className="text-xs font-semibold text-brand-700">
+              {getGuideStatusLabel(status)}
+            </span>
           </div>
-          <button
-            type="button"
-            onClick={() => onToggleComplete(guide.id)}
-            aria-pressed={isCompleted}
-            className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-xs font-semibold transition sm:text-sm ${
-              isCompleted
-                ? 'border border-brand-200 bg-white text-brand-700 hover:bg-brand-50'
-                : 'bg-brand-600 text-white shadow-xs hover:bg-brand-700'
-            }`}
+
+          <div
+            role="radiogroup"
+            aria-label="Guide learning status"
+            className="mt-3.5 grid grid-cols-1 gap-1.5 rounded-2xl bg-gray-200/70 p-1 sm:grid-cols-3"
           >
-            <CheckBadgeIcon className="h-4 w-4" />
-            <span>{isCompleted ? 'Completed (Undo)' : 'Mark as complete'}</span>
-          </button>
+            {STATUS_OPTIONS.map((option) => {
+              const isSelected = status === option;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={() => onStatusChange(guide.id, option)}
+                  className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition ${
+                    isSelected
+                      ? option === 'completed'
+                        ? 'bg-brand-600 text-white shadow-xs'
+                        : 'bg-white text-brand-700 shadow-xs'
+                      : 'text-gray-600 hover:bg-white/60 hover:text-gray-900'
+                  }`}
+                >
+                  {option === 'completed' && isSelected && (
+                    <CheckBadgeIcon className="h-4 w-4" />
+                  )}
+                  <span>{getGuideStatusLabel(option)}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* When to call a pro */}

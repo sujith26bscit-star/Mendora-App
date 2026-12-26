@@ -41,6 +41,8 @@ export interface RepairRecommendation {
   reviews?: RepairReview[];
 }
 
+export type GuideStatus = 'not_started' | 'in_progress' | 'completed';
+
 export interface RepairGuideStep {
   title: string;
   detail: string;

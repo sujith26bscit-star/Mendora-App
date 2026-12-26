@@ -9,6 +9,8 @@ interface ProfileSectionProps {
   totalListings: number;
   myRecommendations: RepairRecommendation[];
   savedCount: number;
+  completedGuidesCount: number;
+  totalGuidesCount: number;
   onNavigate: (section: AppSection) => void;
   onSignOut: () => void;
   onSelectRecommendation: (id: string) => void;
@@ -21,6 +23,8 @@ export function ProfileSection({
   totalListings,
   myRecommendations,
   savedCount,
+  completedGuidesCount,
+  totalGuidesCount,
   onNavigate,
   onSignOut,
   onSelectRecommendation,
@@ -71,7 +75,7 @@ export function ProfileSection({
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-2xl bg-gray-50 p-4 ring-1 ring-inset ring-gray-200">
             <p className="text-xs text-gray-500">Added by you</p>
             <p className="mt-1 text-2xl font-bold text-brand-700">
@@ -82,9 +86,15 @@ export function ProfileSection({
             <p className="text-xs text-gray-500">Saved spots</p>
             <p className="mt-1 text-2xl font-bold text-gray-900">{savedCount}</p>
           </div>
-          <div className="col-span-2 rounded-2xl bg-brand-50 p-4 ring-1 ring-inset ring-brand-100 sm:col-span-1">
-            <p className="text-xs text-brand-700">Community listings</p>
+          <div className="rounded-2xl bg-brand-50 p-4 ring-1 ring-inset ring-brand-100">
+            <p className="text-xs text-brand-700">Guides done</p>
             <p className="mt-1 text-2xl font-bold text-brand-800">
+              {completedGuidesCount}/{totalGuidesCount}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-gray-50 p-4 ring-1 ring-inset ring-gray-200">
+            <p className="text-xs text-gray-500">Total listings</p>
+            <p className="mt-1 text-2xl font-bold text-gray-900">
               {totalListings}
             </p>
           </div>

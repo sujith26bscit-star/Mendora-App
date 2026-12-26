@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { REPAIR_GUIDES } from '../../data/guides';
 import { REPAIR_CATEGORIES } from '../../data/repairs';
-import type { RepairCategory } from '../../types/repair';
+import type { GuideStatus, RepairCategory } from '../../types/repair';
+import { getGuideStatusLabel } from '../../utils/guideProgress';
 import { CATEGORY_ICONS } from '../categoryIcons';
 import {
   ArrowRightIcon,
@@ -13,23 +14,43 @@ import {
   ShieldIcon,
 } from '../Icons';
 
+type StatusFilter = 'all' | GuideStatus;
+
 interface GuidesSectionProps {
-  completedGuideIds: string[];
+  guideStatuses: Record<string, GuideStatus>;
   completedSteps: Record<string, number[]>;
   onSelectGuide: (guideId: string) => void;
 }
 
 export function GuidesSection({
-  completedGuideIds,
+  guideStatuses,
   completedSteps,
   onSelectGuide,
 }: GuidesSectionProps) {
   const [activeCategory, setActiveCategory] = useState<RepairCategory>('All');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [query, setQuery] = useState('');
+
+  const counts = useMemo(() => {
+    let completed = 0;
+    let inProgress = 0;
+    let notStarted = 0;
+
+    for (const guide of REPAIR_GUIDES) {
+      const status = guideStatuses[guide.id] ?? 'not_started';
+      if (status === 'completed') completed += 1;
+      else if (status === 'in_progress') inProgress += 1;
+      else notStarted += 1;
+    }
+
+    return { completed, inProgress, notStarted };
+  }, [guideStatuses]);
 
   const filteredGuides = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     return REPAIR_GUIDES.filter((guide) => {
+      const status = guideStatuses[guide.id] ?? 'not_started';
+      const matchesStatus = statusFilter === 'all' || status === statusFilter;
       const matchesCategory =
         activeCategory === 'All' || guide.category === activeCategory;
       const matchesQuery =
@@ -40,9 +61,13 @@ export function GuidesSection({
         guide.toolsNeeded.some((tool) =>
           tool.toLowerCase().includes(normalized)
         );
-      return matchesCategory && matchesQuery;
+      return matchesStatus && matchesCategory && matchesQuery;
     });
-  }, [activeCategory, query]);
+  }, [activeCategory, guideStatuses, query, statusFilter]);
+
+  const overallPercent = Math.round(
+    (counts.completed / REPAIR_GUIDES.length) * 100
+  );
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
@@ -57,15 +82,54 @@ export function GuidesSection({
                 Repair guides
               </h1>
               <p className="text-xs text-gray-600 sm:text-sm">
-                Step-by-step tutorials with required tools, safety precautions, and progress tracking.
+                Step-by-step tutorials — your learning progress is saved automatically.
               </p>
             </div>
           </div>
 
           <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-brand-50 px-3.5 py-1.5 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-100 sm:self-center">
             <CheckBadgeIcon className="h-4 w-4 text-brand-600" />
-            {completedGuideIds.length} of {REPAIR_GUIDES.length} completed
+            {overallPercent}% complete
           </span>
+        </div>
+
+        {/* Learning progress summary filters */}
+        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {(
+            [
+              { id: 'all', label: 'All guides', count: REPAIR_GUIDES.length },
+              { id: 'not_started', label: 'Not Started', count: counts.notStarted },
+              { id: 'in_progress', label: 'In Progress', count: counts.inProgress },
+              { id: 'completed', label: 'Completed', count: counts.completed },
+            ] as Array<{ id: StatusFilter; label: string; count: number }>
+          ).map((item) => {
+            const isActive = statusFilter === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setStatusFilter(item.id)}
+                className={`rounded-2xl border p-3 text-left transition ${
+                  isActive
+                    ? 'border-brand-500 bg-brand-50 ring-2 ring-brand-100'
+                    : 'border-gray-200 bg-gray-50 hover:border-brand-200 hover:bg-white'
+                }`}
+              >
+                <p className="text-[11px] font-medium text-gray-500">
+                  {item.label}
+                </p>
+                <p
+                  className={`mt-0.5 text-lg font-bold ${
+                    isActive || item.id === 'completed'
+                      ? 'text-brand-700'
+                      : 'text-gray-900'
+                  }`}
+                >
+                  {item.count}
+                </p>
+              </button>
+            );
+          })}
         </div>
 
         <div className="mt-5 flex h-12 max-w-xl items-center rounded-2xl border border-gray-200 bg-gray-50 px-4 transition focus-within:border-brand-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-brand-50">
@@ -125,12 +189,8 @@ export function GuidesSection({
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
           {filteredGuides.map((guide) => {
             const doneCount = (completedSteps[guide.id] ?? []).length;
-            const isCompleted = completedGuideIds.includes(guide.id);
-            const statusText = isCompleted
-              ? 'Completed'
-              : doneCount > 0
-                ? `${doneCount}/${guide.steps.length} steps`
-                : 'Not started';
+            const status = guideStatuses[guide.id] ?? 'not_started';
+            const isCompleted = status === 'completed';
 
             return (
               <button
@@ -149,13 +209,13 @@ export function GuidesSection({
                     className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                       isCompleted
                         ? 'bg-brand-600 text-white'
-                        : doneCount > 0
+                        : status === 'in_progress'
                           ? 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200'
                           : 'bg-gray-100 text-gray-600'
                     }`}
                   >
                     {isCompleted && <CheckBadgeIcon className="h-3 w-3" />}
-                    <span>{statusText}</span>
+                    <span>{getGuideStatusLabel(status)}</span>
                   </span>
                 </div>
 
@@ -175,7 +235,9 @@ export function GuidesSection({
                     <ShieldIcon className="h-3.5 w-3.5 text-brand-600" />
                     {guide.safetyTips.length} precautions
                   </span>
-                  <span>{guide.toolsNeeded.length} tools</span>
+                  <span>
+                    {doneCount}/{guide.steps.length} steps
+                  </span>
                   <span>{guide.difficulty}</span>
                 </div>
 
@@ -183,9 +245,9 @@ export function GuidesSection({
                   <span>
                     {isCompleted
                       ? 'Review guide'
-                      : doneCount > 0
+                      : status === 'in_progress'
                         ? 'Continue guide'
-                        : 'Open guide'}
+                        : 'Start guide'}
                   </span>
                   <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
                 </div>
@@ -199,13 +261,14 @@ export function GuidesSection({
             <BookOpenIcon className="h-5 w-5" />
           </span>
           <p className="mt-3 text-sm font-semibold text-gray-900">
-            No repair guides match your search
+            No repair guides match your filters
           </p>
           <button
             type="button"
             onClick={() => {
               setQuery('');
               setActiveCategory('All');
+              setStatusFilter('all');
             }}
             className="mt-4 inline-flex h-10 items-center rounded-full bg-brand-600 px-5 text-xs font-semibold text-white transition hover:bg-brand-700"
           >

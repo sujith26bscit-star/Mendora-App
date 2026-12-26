@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { Footer } from './components/Footer';
@@ -17,11 +17,16 @@ import { SAMPLE_RECOMMENDATIONS } from './data/repairs';
 import type { AuthMode, AuthUser } from './types/auth';
 import type { AppSection } from './types/navigation';
 import type {
+  GuideStatus,
   RepairCategory,
   RepairRecommendation,
   RepairReview,
   VoteChoice,
 } from './types/repair';
+import {
+  loadGuideProgress,
+  saveGuideProgress,
+} from './utils/guideProgress';
 
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
@@ -42,13 +47,32 @@ export default function App() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [selectedGuideId, setSelectedGuideId] = useState<string | null>(null);
+  const [initialGuideProgress] = useState(() => loadGuideProgress());
+  const [guideStatuses, setGuideStatuses] = useState<
+    Record<string, GuideStatus>
+  >(initialGuideProgress.statuses);
   const [completedGuideSteps, setCompletedGuideSteps] = useState<
     Record<string, number[]>
-  >({});
+  >(initialGuideProgress.steps);
   const [checkedGuideTools, setCheckedGuideTools] = useState<
     Record<string, number[]>
-  >({});
-  const [completedGuideIds, setCompletedGuideIds] = useState<string[]>([]);
+  >(initialGuideProgress.tools);
+
+  useEffect(() => {
+    saveGuideProgress({
+      statuses: guideStatuses,
+      steps: completedGuideSteps,
+      tools: checkedGuideTools,
+    });
+  }, [guideStatuses, completedGuideSteps, checkedGuideTools]);
+
+  const completedGuidesCount = useMemo(
+    () =>
+      REPAIR_GUIDES.filter(
+        (guide) => guideStatuses[guide.id] === 'completed'
+      ).length,
+    [guideStatuses]
+  );
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
@@ -114,13 +138,13 @@ export default function App() {
     setCompletedGuideSteps((prev) => ({ ...prev, [guideId]: next }));
 
     if (guide) {
-      if (next.length === guide.steps.length) {
-        setCompletedGuideIds((ids) =>
-          ids.includes(guideId) ? ids : [...ids, guideId]
-        );
-      } else {
-        setCompletedGuideIds((ids) => ids.filter((id) => id !== guideId));
-      }
+      const nextStatus: GuideStatus =
+        next.length === guide.steps.length
+          ? 'completed'
+          : next.length > 0
+            ? 'in_progress'
+            : 'not_started';
+      setGuideStatuses((prev) => ({ ...prev, [guideId]: nextStatus }));
     }
   };
 
@@ -134,21 +158,17 @@ export default function App() {
     });
   };
 
-  const handleToggleGuideComplete = (guideId: string) => {
+  const handleGuideStatusChange = (guideId: string, status: GuideStatus) => {
     const guide = REPAIR_GUIDES.find((item) => item.id === guideId);
-    const alreadyDone = completedGuideIds.includes(guideId);
+    setGuideStatuses((prev) => ({ ...prev, [guideId]: status }));
 
-    if (alreadyDone) {
-      setCompletedGuideIds((prev) => prev.filter((id) => id !== guideId));
+    if (status === 'not_started') {
       setCompletedGuideSteps((prev) => ({ ...prev, [guideId]: [] }));
-    } else {
-      setCompletedGuideIds((prev) => [...prev, guideId]);
-      if (guide) {
-        setCompletedGuideSteps((prev) => ({
-          ...prev,
-          [guideId]: guide.steps.map((_, idx) => idx),
-        }));
-      }
+    } else if (status === 'completed' && guide) {
+      setCompletedGuideSteps((prev) => ({
+        ...prev,
+        [guideId]: guide.steps.map((_, idx) => idx),
+      }));
     }
   };
 
@@ -392,21 +412,21 @@ export default function App() {
                 (selectedGuide ? (
                   <GuideDetailSection
                     guide={selectedGuide}
+                    status={guideStatuses[selectedGuide.id] ?? 'not_started'}
                     doneStepIndices={completedGuideSteps[selectedGuide.id] ?? []}
                     checkedToolIndices={checkedGuideTools[selectedGuide.id] ?? []}
-                    isCompleted={completedGuideIds.includes(selectedGuide.id)}
                     previousGuide={previousGuide}
                     nextGuide={nextGuide}
                     onBack={() => setSelectedGuideId(null)}
                     onToggleStep={handleToggleGuideStep}
                     onToggleTool={handleToggleGuideTool}
-                    onToggleComplete={handleToggleGuideComplete}
+                    onStatusChange={handleGuideStatusChange}
                     onSelectGuide={handleSelectGuide}
                     onFindShops={handleSelectCategory}
                   />
                 ) : (
                   <GuidesSection
-                    completedGuideIds={completedGuideIds}
+                    guideStatuses={guideStatuses}
                     completedSteps={completedGuideSteps}
                     onSelectGuide={handleSelectGuide}
                   />
@@ -419,6 +439,8 @@ export default function App() {
                     totalListings={recommendations.length}
                     myRecommendations={myRecommendations}
                     savedCount={savedIds.length}
+                    completedGuidesCount={completedGuidesCount}
+                    totalGuidesCount={REPAIR_GUIDES.length}
                     onNavigate={handleNavigate}
                     onSignOut={handleSignOut}
                     onSelectRecommendation={handleSelectRecommendation}
