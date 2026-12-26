@@ -7,10 +7,12 @@ import { SplashScreen } from './components/SplashScreen';
 import { AddRecommendationSection } from './components/sections/AddRecommendationSection';
 import { AuthSection } from './components/sections/AuthSection';
 import { ExploreSection } from './components/sections/ExploreSection';
+import { GuideDetailSection } from './components/sections/GuideDetailSection';
 import { GuidesSection } from './components/sections/GuidesSection';
 import { HomeSection } from './components/sections/HomeSection';
 import { ProfileSection } from './components/sections/ProfileSection';
 import { RecommendationDetailSection } from './components/sections/RecommendationDetailSection';
+import { REPAIR_GUIDES } from './data/guides';
 import { SAMPLE_RECOMMENDATIONS } from './data/repairs';
 import type { AuthMode, AuthUser } from './types/auth';
 import type { AppSection } from './types/navigation';
@@ -39,6 +41,14 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [selectedGuideId, setSelectedGuideId] = useState<string | null>(null);
+  const [completedGuideSteps, setCompletedGuideSteps] = useState<
+    Record<string, number[]>
+  >({});
+  const [checkedGuideTools, setCheckedGuideTools] = useState<
+    Record<string, number[]>
+  >({});
+  const [completedGuideIds, setCompletedGuideIds] = useState<string[]>([]);
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
@@ -64,13 +74,82 @@ export default function App() {
     [recommendations, deletingId]
   );
 
+  const selectedGuideIndex = useMemo(
+    () => REPAIR_GUIDES.findIndex((guide) => guide.id === selectedGuideId),
+    [selectedGuideId]
+  );
+  const selectedGuide =
+    selectedGuideIndex >= 0 ? REPAIR_GUIDES[selectedGuideIndex] : null;
+  const previousGuide =
+    selectedGuideIndex > 0 ? REPAIR_GUIDES[selectedGuideIndex - 1] : null;
+  const nextGuide =
+    selectedGuideIndex >= 0 && selectedGuideIndex < REPAIR_GUIDES.length - 1
+      ? REPAIR_GUIDES[selectedGuideIndex + 1]
+      : null;
+
   const handleNavigate = (section: AppSection) => {
     setSelectedId(null);
+    setSelectedGuideId(null);
     if (section !== 'add') {
       setEditingId(null);
     }
     setActiveSection(section);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectGuide = (guideId: string) => {
+    setSelectedId(null);
+    setSelectedGuideId(guideId);
+    setActiveSection('guides');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleToggleGuideStep = (guideId: string, stepIndex: number) => {
+    const guide = REPAIR_GUIDES.find((item) => item.id === guideId);
+    const current = completedGuideSteps[guideId] ?? [];
+    const next = current.includes(stepIndex)
+      ? current.filter((idx) => idx !== stepIndex)
+      : [...current, stepIndex];
+
+    setCompletedGuideSteps((prev) => ({ ...prev, [guideId]: next }));
+
+    if (guide) {
+      if (next.length === guide.steps.length) {
+        setCompletedGuideIds((ids) =>
+          ids.includes(guideId) ? ids : [...ids, guideId]
+        );
+      } else {
+        setCompletedGuideIds((ids) => ids.filter((id) => id !== guideId));
+      }
+    }
+  };
+
+  const handleToggleGuideTool = (guideId: string, toolIndex: number) => {
+    setCheckedGuideTools((prev) => {
+      const current = prev[guideId] ?? [];
+      const next = current.includes(toolIndex)
+        ? current.filter((idx) => idx !== toolIndex)
+        : [...current, toolIndex];
+      return { ...prev, [guideId]: next };
+    });
+  };
+
+  const handleToggleGuideComplete = (guideId: string) => {
+    const guide = REPAIR_GUIDES.find((item) => item.id === guideId);
+    const alreadyDone = completedGuideIds.includes(guideId);
+
+    if (alreadyDone) {
+      setCompletedGuideIds((prev) => prev.filter((id) => id !== guideId));
+      setCompletedGuideSteps((prev) => ({ ...prev, [guideId]: [] }));
+    } else {
+      setCompletedGuideIds((prev) => [...prev, guideId]);
+      if (guide) {
+        setCompletedGuideSteps((prev) => ({
+          ...prev,
+          [guideId]: guide.steps.map((_, idx) => idx),
+        }));
+      }
+    }
   };
 
   const handleSelectRecommendation = (id: string) => {
@@ -309,9 +388,29 @@ export default function App() {
                 />
               )}
 
-              {activeSection === 'guides' && (
-                <GuidesSection onFindShops={handleSelectCategory} />
-              )}
+              {activeSection === 'guides' &&
+                (selectedGuide ? (
+                  <GuideDetailSection
+                    guide={selectedGuide}
+                    doneStepIndices={completedGuideSteps[selectedGuide.id] ?? []}
+                    checkedToolIndices={checkedGuideTools[selectedGuide.id] ?? []}
+                    isCompleted={completedGuideIds.includes(selectedGuide.id)}
+                    previousGuide={previousGuide}
+                    nextGuide={nextGuide}
+                    onBack={() => setSelectedGuideId(null)}
+                    onToggleStep={handleToggleGuideStep}
+                    onToggleTool={handleToggleGuideTool}
+                    onToggleComplete={handleToggleGuideComplete}
+                    onSelectGuide={handleSelectGuide}
+                    onFindShops={handleSelectCategory}
+                  />
+                ) : (
+                  <GuidesSection
+                    completedGuideIds={completedGuideIds}
+                    completedSteps={completedGuideSteps}
+                    onSelectGuide={handleSelectGuide}
+                  />
+                ))}
 
               {activeSection === 'profile' &&
                 (user ? (
