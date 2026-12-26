@@ -70,7 +70,7 @@ export function ReportDialog({
         aria-modal="true"
         aria-labelledby="report-dialog-title"
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-md rounded-3xl border border-gray-200 bg-white p-6 shadow-xl"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-gray-200 bg-white p-6 shadow-xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">

@@ -141,8 +141,13 @@ export function AddRecommendationSection({
       nextErrors.description =
         'Please add a short description (at least 10 characters).';
     }
-    if (contact.trim().length < 5) {
-      nextErrors.contact = 'Enter a phone number, email, or shop handle.';
+    const trimmedContact = contact.trim();
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedContact);
+    const isPhone = trimmedContact.replace(/[^\d]/g, '').length >= 7;
+    const isHandle = /^@[A-Za-z0-9._-]{2,}$/.test(trimmedContact);
+    if (!trimmedContact || (!isEmail && !isPhone && !isHandle)) {
+      nextErrors.contact =
+        'Enter a valid phone number (7+ digits), email address, or @handle.';
     }
 
     return nextErrors;

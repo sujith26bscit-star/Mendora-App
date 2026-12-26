@@ -176,10 +176,11 @@ export async function signUpWithEmail(
     return { user: null, error: error.message };
   }
 
-  if (!data.user) {
+  if (!data.user || !data.session) {
     return {
       user: null,
-      error: 'Account created — please check your email to confirm.',
+      error:
+        'Account created! Please check your email to confirm your account before logging in.',
     };
   }
 

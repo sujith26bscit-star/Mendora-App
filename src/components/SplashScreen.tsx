@@ -73,7 +73,7 @@ export function SplashScreen({
       <button
         type="button"
         onClick={handleDismiss}
-        className="absolute bottom-8 rounded-full px-4 py-2 text-xs font-medium text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+        className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] rounded-full px-4 py-2 text-xs font-medium text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand-500/40"
       >
         Tap to continue
       </button>

@@ -417,7 +417,23 @@ export default function App() {
       );
     }
     if (isSupabaseConfigured && user?.id) {
-      void createReviewInDb(recommendationId, review, user.id);
+      void createReviewInDb(recommendationId, review, user.id).then(
+        (savedReview) => {
+          if (!savedReview) return;
+          setRecommendations((prev) =>
+            prev.map((item) =>
+              item.id === recommendationId
+                ? {
+                    ...item,
+                    reviews: (item.reviews ?? []).map((existing) =>
+                      existing.id === review.id ? savedReview : existing
+                    ),
+                  }
+                : item
+            )
+          );
+        }
+      );
     }
   };
 
@@ -643,14 +659,19 @@ export default function App() {
     setRecommendations((prev) => prev.filter((item) => item.id !== idToRemove));
     if (isSupabaseConfigured) {
       void deleteRecommendationInDb(idToRemove);
+      // Postgres cascades delete on reports referencing this recommendation
+      setReports((prev) =>
+        prev.filter((report) => report.recommendationId !== idToRemove)
+      );
+    } else {
+      setReports((prev) =>
+        prev.map((report) =>
+          report.recommendationId === idToRemove && report.status === 'open'
+            ? { ...report, status: 'resolved' }
+            : report
+        )
+      );
     }
-    setReports((prev) =>
-      prev.map((report) =>
-        report.recommendationId === idToRemove && report.status === 'open'
-          ? { ...report, status: 'resolved' }
-          : report
-      )
-    );
     if (target) {
       recordActivity('deleted', 'Deleted recommendation', target.title);
     }
@@ -726,7 +747,7 @@ export default function App() {
     <>
       {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
 
-      <div id="top" className="flex min-h-screen flex-col bg-gray-50 pb-20 md:pb-0">
+      <div id="top" className="flex min-h-dvh flex-col bg-gray-50 pb-24 md:pb-0">
         <Header
           activeSection={activeSection}
           user={user}
@@ -765,7 +786,10 @@ export default function App() {
               isSaved={savedIds.includes(selectedRecommendation.id)}
               isOwner={submittedIds.includes(selectedRecommendation.id)}
               isReported={reportedIds.includes(selectedRecommendation.id)}
-              onBack={() => setSelectedId(null)}
+              onBack={() => {
+                setSelectedId(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               onVote={handleVote}
               onToggleSave={handleToggleSave}
               onAddReview={handleAddReview}
@@ -835,7 +859,10 @@ export default function App() {
                     checkedToolIndices={checkedGuideTools[selectedGuide.id] ?? []}
                     previousGuide={previousGuide}
                     nextGuide={nextGuide}
-                    onBack={() => setSelectedGuideId(null)}
+                    onBack={() => {
+                      setSelectedGuideId(null);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                     onToggleStep={handleToggleGuideStep}
                     onToggleTool={handleToggleGuideTool}
                     onStatusChange={handleGuideStatusChange}

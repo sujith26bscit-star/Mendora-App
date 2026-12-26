@@ -37,7 +37,7 @@ export function ConfirmDialog({
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-description"
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-sm rounded-3xl border border-gray-200 bg-white p-6 shadow-xl"
+        className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-3xl border border-gray-200 bg-white p-6 shadow-xl"
       >
         <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-red-50 text-red-600 ring-1 ring-inset ring-red-100">
           <TrashIcon className="h-5 w-5" />
