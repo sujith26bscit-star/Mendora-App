@@ -188,6 +188,7 @@ export function AddRecommendationSection({
       rating: Number(rating),
       reviewCount: 1,
       helpfulCount: 0,
+      notHelpfulCount: 0,
       createdAt: Date.now(),
       turnaround: turnaround.trim() || '1–2 days',
       summary: description.trim(),

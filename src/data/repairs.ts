@@ -25,6 +25,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     rating: 4.9,
     reviewCount: 42,
     helpfulCount: 38,
+    notHelpfulCount: 2,
     createdAt: BASE_TIME - 2 * DAY_MS,
     turnaround: 'Same day',
     summary:
@@ -45,6 +46,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     rating: 4.8,
     reviewCount: 31,
     helpfulCount: 29,
+    notHelpfulCount: 1,
     createdAt: BASE_TIME - 3 * DAY_MS,
     turnaround: 'Same day',
     summary:
@@ -65,6 +67,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     rating: 4.7,
     reviewCount: 27,
     helpfulCount: 21,
+    notHelpfulCount: 2,
     createdAt: BASE_TIME - 4 * DAY_MS,
     turnaround: 'Same day',
     summary:
@@ -85,6 +88,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     rating: 4.7,
     reviewCount: 28,
     helpfulCount: 34,
+    notHelpfulCount: 1,
     createdAt: BASE_TIME - 5 * DAY_MS,
     turnaround: 'Next day',
     summary:
@@ -105,6 +109,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     rating: 4.6,
     reviewCount: 35,
     helpfulCount: 41,
+    notHelpfulCount: 3,
     createdAt: BASE_TIME - 7 * DAY_MS,
     turnaround: 'Same day',
     summary:
@@ -125,6 +130,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     rating: 4.9,
     reviewCount: 24,
     helpfulCount: 19,
+    notHelpfulCount: 0,
     createdAt: BASE_TIME - 8 * DAY_MS,
     turnaround: '3–5 days',
     summary:
@@ -145,6 +151,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     rating: 4.4,
     reviewCount: 22,
     helpfulCount: 15,
+    notHelpfulCount: 2,
     createdAt: BASE_TIME - 14 * DAY_MS,
     turnaround: '1–2 days',
     summary:
@@ -165,6 +172,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     rating: 4.2,
     reviewCount: 16,
     helpfulCount: 11,
+    notHelpfulCount: 3,
     createdAt: BASE_TIME - 15 * DAY_MS,
     turnaround: '1–2 days',
     summary:

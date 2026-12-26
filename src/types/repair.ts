@@ -8,6 +8,8 @@ export type RepairCategory =
   | 'Furniture'
   | 'Home Repairs';
 
+export type VoteChoice = 'helpful' | 'not_helpful';
+
 export interface RepairRecommendation {
   id: string;
   title: string;
@@ -18,6 +20,7 @@ export interface RepairRecommendation {
   rating: number;
   reviewCount: number;
   helpfulCount: number;
+  notHelpfulCount: number;
   createdAt: number;
   turnaround: string;
   summary: string;

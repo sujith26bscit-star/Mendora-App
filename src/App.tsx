@@ -14,7 +14,11 @@ import { RecommendationDetailSection } from './components/sections/Recommendatio
 import { SAMPLE_RECOMMENDATIONS } from './data/repairs';
 import type { AuthMode, AuthUser } from './types/auth';
 import type { AppSection } from './types/navigation';
-import type { RepairCategory, RepairRecommendation } from './types/repair';
+import type {
+  RepairCategory,
+  RepairRecommendation,
+  VoteChoice,
+} from './types/repair';
 
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
@@ -28,7 +32,7 @@ export default function App() {
   const [exploreLocation, setExploreLocation] = useState('All');
   const [exploreMinRating, setExploreMinRating] = useState(0);
   const [exploreQuery, setExploreQuery] = useState('');
-  const [helpfulIds, setHelpfulIds] = useState<string[]>([]);
+  const [userVotes, setUserVotes] = useState<Record<string, VoteChoice>>({});
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [submittedIds, setSubmittedIds] = useState<string[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -110,23 +114,35 @@ export default function App() {
     handleNavigate('explore');
   };
 
-  const handleToggleHelpful = (id: string) => {
-    const alreadyHelpful = helpfulIds.includes(id);
-    setHelpfulIds((prev) =>
-      alreadyHelpful ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+  const handleVote = (id: string, vote: VoteChoice) => {
+    const previousVote = userVotes[id];
+    // Prevent duplicate votes on the same option
+    if (previousVote === vote) {
+      return;
+    }
+
+    setUserVotes((prev) => ({ ...prev, [id]: vote }));
     setRecommendations((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              helpfulCount: Math.max(
-                0,
-                item.helpfulCount + (alreadyHelpful ? -1 : 1)
-              ),
-            }
-          : item
-      )
+      prev.map((item) => {
+        if (item.id !== id) return item;
+
+        let helpfulDelta = 0;
+        let notHelpfulDelta = 0;
+
+        if (vote === 'helpful') {
+          helpfulDelta = 1;
+          if (previousVote === 'not_helpful') notHelpfulDelta = -1;
+        } else {
+          notHelpfulDelta = 1;
+          if (previousVote === 'helpful') helpfulDelta = -1;
+        }
+
+        return {
+          ...item,
+          helpfulCount: Math.max(0, item.helpfulCount + helpfulDelta),
+          notHelpfulCount: Math.max(0, item.notHelpfulCount + notHelpfulDelta),
+        };
+      })
     );
   };
 
@@ -175,7 +191,12 @@ export default function App() {
     setRecommendations((prev) => prev.filter((item) => item.id !== idToRemove));
     setSubmittedIds((prev) => prev.filter((id) => id !== idToRemove));
     setSavedIds((prev) => prev.filter((id) => id !== idToRemove));
-    setHelpfulIds((prev) => prev.filter((id) => id !== idToRemove));
+    setUserVotes((prev) => {
+      if (!(idToRemove in prev)) return prev;
+      const next = { ...prev };
+      delete next[idToRemove];
+      return next;
+    });
     if (selectedId === idToRemove) {
       setSelectedId(null);
     }
@@ -208,11 +229,11 @@ export default function App() {
                     ? 'Back to Profile'
                     : 'Back to Home'
               }
-              isHelpful={helpfulIds.includes(selectedRecommendation.id)}
+              userVote={userVotes[selectedRecommendation.id]}
               isSaved={savedIds.includes(selectedRecommendation.id)}
               isOwner={submittedIds.includes(selectedRecommendation.id)}
               onBack={() => setSelectedId(null)}
-              onToggleHelpful={handleToggleHelpful}
+              onVote={handleVote}
               onToggleSave={handleToggleSave}
               onEdit={handleStartEdit}
               onDelete={handleRequestDelete}
@@ -237,12 +258,12 @@ export default function App() {
                   activeLocation={exploreLocation}
                   minRating={exploreMinRating}
                   query={exploreQuery}
-                  helpfulIds={helpfulIds}
+                  userVotes={userVotes}
                   onCategoryChange={setExploreCategory}
                   onLocationChange={setExploreLocation}
                   onMinRatingChange={setExploreMinRating}
                   onQueryChange={setExploreQuery}
-                  onToggleHelpful={handleToggleHelpful}
+                  onVote={handleVote}
                   onSelectRecommendation={handleSelectRecommendation}
                 />
               )}

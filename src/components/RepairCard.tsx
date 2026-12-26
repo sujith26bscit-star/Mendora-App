@@ -1,4 +1,4 @@
-import type { RepairRecommendation } from '../types/repair';
+import type { RepairRecommendation, VoteChoice } from '../types/repair';
 import type { MatchedField } from '../utils/searchRepairs';
 import { CATEGORY_ICONS } from './categoryIcons';
 import {
@@ -8,6 +8,7 @@ import {
   PencilIcon,
   PhoneIcon,
   StarIcon,
+  ThumbsDownIcon,
   ThumbsUpIcon,
   TrashIcon,
 } from './Icons';
@@ -15,8 +16,8 @@ import {
 interface RepairCardProps {
   recommendation: RepairRecommendation;
   matchedFields?: MatchedField[];
-  isHelpful?: boolean;
-  onToggleHelpful?: (id: string) => void;
+  userVote?: VoteChoice;
+  onVote?: (id: string, vote: VoteChoice) => void;
   onSelect?: (id: string) => void;
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
@@ -25,8 +26,8 @@ interface RepairCardProps {
 export function RepairCard({
   recommendation,
   matchedFields = [],
-  isHelpful = false,
-  onToggleHelpful,
+  userVote,
+  onVote,
   onSelect,
   onEdit,
   onDelete,
@@ -152,28 +153,59 @@ export function RepairCard({
           </div>
         </div>
 
-        {onToggleHelpful ? (
-          <button
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              onToggleHelpful(recommendation.id);
-            }}
-            aria-pressed={isHelpful}
-            aria-label={`Mark helpful (${recommendation.helpfulCount})`}
-            className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold transition ${
-              isHelpful
-                ? 'bg-brand-600 text-white shadow-xs'
-                : 'bg-gray-100 text-gray-600 hover:bg-brand-50 hover:text-brand-700'
-            }`}
-          >
-            <ThumbsUpIcon className="h-3.5 w-3.5" />
-            <span>{recommendation.helpfulCount}</span>
-          </button>
+        {onVote ? (
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              disabled={userVote === 'helpful'}
+              onClick={(event) => {
+                event.stopPropagation();
+                onVote(recommendation.id, 'helpful');
+              }}
+              aria-pressed={userVote === 'helpful'}
+              aria-label={`Mark helpful (${recommendation.helpfulCount} helpful votes)`}
+              title={
+                userVote === 'helpful'
+                  ? 'You voted Helpful'
+                  : 'Mark as helpful'
+              }
+              className={`inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold transition ${
+                userVote === 'helpful'
+                  ? 'cursor-default bg-brand-600 text-white shadow-xs'
+                  : 'bg-gray-100 text-gray-600 hover:bg-brand-50 hover:text-brand-700'
+              }`}
+            >
+              <ThumbsUpIcon className="h-3.5 w-3.5" />
+              <span>{recommendation.helpfulCount}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={userVote === 'not_helpful'}
+              onClick={(event) => {
+                event.stopPropagation();
+                onVote(recommendation.id, 'not_helpful');
+              }}
+              aria-pressed={userVote === 'not_helpful'}
+              aria-label={`Mark not helpful (${recommendation.notHelpfulCount} not helpful votes)`}
+              title={
+                userVote === 'not_helpful'
+                  ? 'You voted Not Helpful'
+                  : 'Mark as not helpful'
+              }
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition ${
+                userVote === 'not_helpful'
+                  ? 'cursor-default bg-gray-700 text-white shadow-xs'
+                  : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-800'
+              }`}
+            >
+              <ThumbsDownIcon className="h-3.5 w-3.5" />
+            </button>
+          </div>
         ) : (
           <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-gray-500">
             <ThumbsUpIcon className="h-3.5 w-3.5 text-gray-400" />
-            {recommendation.helpfulCount}
+            {recommendation.helpfulCount} helpful
           </span>
         )}
       </div>

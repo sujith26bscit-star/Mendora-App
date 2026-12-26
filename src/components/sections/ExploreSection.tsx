@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react';
 import { REPAIR_CATEGORIES } from '../../data/repairs';
-import type { RepairCategory, RepairRecommendation } from '../../types/repair';
+import type {
+  RepairCategory,
+  RepairRecommendation,
+  VoteChoice,
+} from '../../types/repair';
 import {
   filterRecommendations,
   getLocations,
@@ -25,12 +29,12 @@ interface ExploreSectionProps {
   activeLocation: string;
   minRating: number;
   query: string;
-  helpfulIds: string[];
+  userVotes: Record<string, VoteChoice>;
   onCategoryChange: (category: RepairCategory) => void;
   onLocationChange: (location: string) => void;
   onMinRatingChange: (minRating: number) => void;
   onQueryChange: (query: string) => void;
-  onToggleHelpful: (id: string) => void;
+  onVote: (id: string, vote: VoteChoice) => void;
   onSelectRecommendation: (id: string) => void;
 }
 
@@ -40,12 +44,12 @@ export function ExploreSection({
   activeLocation,
   minRating,
   query,
-  helpfulIds,
+  userVotes,
   onCategoryChange,
   onLocationChange,
   onMinRatingChange,
   onQueryChange,
-  onToggleHelpful,
+  onVote,
   onSelectRecommendation,
 }: ExploreSectionProps) {
   const [sortBy, setSortBy] = useState<SortOption>('newest');
@@ -230,8 +234,8 @@ export function ExploreSection({
               key={recommendation.id}
               recommendation={recommendation}
               matchedFields={getMatchedFields(recommendation, query)}
-              isHelpful={helpfulIds.includes(recommendation.id)}
-              onToggleHelpful={onToggleHelpful}
+              userVote={userVotes[recommendation.id]}
+              onVote={onVote}
               onSelect={onSelectRecommendation}
             />
           ))}

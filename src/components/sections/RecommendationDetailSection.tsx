@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { RepairRecommendation } from '../../types/repair';
+import type { RepairRecommendation, VoteChoice } from '../../types/repair';
 import { CATEGORY_ICONS } from '../categoryIcons';
 import {
   ArrowLeftIcon,
@@ -13,6 +13,7 @@ import {
   PhoneIcon,
   ShareIcon,
   StarIcon,
+  ThumbsDownIcon,
   ThumbsUpIcon,
   TrashIcon,
 } from '../Icons';
@@ -20,11 +21,11 @@ import {
 interface RecommendationDetailSectionProps {
   recommendation: RepairRecommendation;
   backLabel: string;
-  isHelpful: boolean;
+  userVote?: VoteChoice;
   isSaved: boolean;
   isOwner: boolean;
   onBack: () => void;
-  onToggleHelpful: (id: string) => void;
+  onVote: (id: string, vote: VoteChoice) => void;
   onToggleSave: (id: string) => void;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
@@ -45,11 +46,11 @@ function getContactHref(contact: string): string | null {
 export function RecommendationDetailSection({
   recommendation,
   backLabel,
-  isHelpful,
+  userVote,
   isSaved,
   isOwner,
   onBack,
-  onToggleHelpful,
+  onVote,
   onToggleSave,
   onEdit,
   onDelete,
@@ -167,19 +168,49 @@ export function RecommendationDetailSection({
           </p>
 
           {/* Helpful actions bar */}
-          <div className="mt-6 flex flex-wrap gap-2.5 border-y border-gray-100 py-4">
+          <div className="mt-6 flex flex-wrap items-center gap-2.5 border-y border-gray-100 py-4">
             <button
               type="button"
-              onClick={() => onToggleHelpful(recommendation.id)}
-              aria-pressed={isHelpful}
+              disabled={userVote === 'helpful'}
+              onClick={() => {
+                onVote(recommendation.id, 'helpful');
+                showTempFeedback(
+                  userVote === 'not_helpful'
+                    ? 'Vote switched to Helpful'
+                    : 'Marked as Helpful'
+                );
+              }}
+              aria-pressed={userVote === 'helpful'}
               className={`inline-flex h-10 items-center gap-2 rounded-xl px-4 text-xs font-semibold transition sm:text-sm ${
-                isHelpful
-                  ? 'bg-brand-600 text-white shadow-xs hover:bg-brand-700'
+                userVote === 'helpful'
+                  ? 'cursor-default bg-brand-600 text-white shadow-xs'
                   : 'border border-gray-200 bg-white text-gray-700 hover:border-brand-200 hover:bg-brand-50/60 hover:text-brand-700'
               }`}
             >
               <ThumbsUpIcon className="h-4 w-4" />
               <span>Helpful ({recommendation.helpfulCount})</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={userVote === 'not_helpful'}
+              onClick={() => {
+                onVote(recommendation.id, 'not_helpful');
+                showTempFeedback(
+                  userVote === 'helpful'
+                    ? 'Vote switched to Not Helpful'
+                    : 'Marked as Not Helpful'
+                );
+              }}
+              aria-pressed={userVote === 'not_helpful'}
+              className={`inline-flex h-10 items-center gap-2 rounded-xl px-4 text-xs font-semibold transition sm:text-sm ${
+                userVote === 'not_helpful'
+                  ? 'cursor-default bg-gray-700 text-white shadow-xs'
+                  : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+              }`}
+            >
+              <ThumbsDownIcon className="h-4 w-4" />
+              <span>Not Helpful ({recommendation.notHelpfulCount})</span>
             </button>
 
             <button
@@ -373,7 +404,10 @@ export function RecommendationDetailSection({
               </div>
 
               <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 ring-1 ring-inset ring-brand-100">
-                {recommendation.helpfulCount} found this helpful
+                {recommendation.helpfulCount}{' '}
+                {recommendation.helpfulCount === 1
+                  ? 'helpful vote'
+                  : 'helpful votes'}
               </span>
             </div>
           </div>
