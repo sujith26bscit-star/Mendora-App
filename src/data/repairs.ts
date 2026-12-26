@@ -14,6 +14,7 @@ export const REPAIR_CATEGORIES: RepairCategory[] = [
 export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
   {
     id: 'rep-1',
+    title: 'Laptop battery & USB-C port repair',
     name: 'CircuitCare Bench',
     category: 'Electronics',
     neighborhood: 'Indiranagar',
@@ -23,10 +24,13 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     summary:
       'Replaced a swollen laptop battery and fixed a loose USB-C charging port at half the service-center quote.',
     recommendedBy: 'Asha M.',
+    contributorRole: 'Verified neighbor',
+    postedAt: '2 days ago',
     verified: true,
   },
   {
     id: 'rep-2',
+    title: 'Kitchen sink leak & pressure fix',
     name: 'ClearFlow Plumbing Co.',
     category: 'Plumbing',
     neighborhood: 'Koramangala',
@@ -36,10 +40,13 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     summary:
       'Fixed a leaking kitchen sink trap and low bathroom pressure without tearing out any wall tiles.',
     recommendedBy: 'Meera P.',
+    contributorRole: 'Local contributor',
+    postedAt: '3 days ago',
     verified: true,
   },
   {
     id: 'rep-3',
+    title: 'Tripping MCB & switchboard wiring',
     name: 'BrightLine Electricals',
     category: 'Electrical',
     neighborhood: 'BTM Layout',
@@ -49,10 +56,13 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     summary:
       'Safely diagnosed a tripping MCB breaker and replaced worn modular switches with clear upfront pricing.',
     recommendedBy: 'Sanjay D.',
+    contributorRole: 'Verified neighbor',
+    postedAt: '4 days ago',
     verified: true,
   },
   {
     id: 'rep-4',
+    title: 'Washing machine drain pump service',
     name: 'SteadySpin Appliances',
     category: 'Appliances',
     neighborhood: 'Jayanagar',
@@ -62,10 +72,13 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     summary:
       'Diagnosed a noisy washing machine drain pump in 15 minutes and carried the genuine spare part on the visit.',
     recommendedBy: 'Rohan K.',
+    contributorRole: 'Local contributor',
+    postedAt: '5 days ago',
     verified: true,
   },
   {
     id: 'rep-5',
+    title: 'Scooter tune-up & brake service',
     name: 'GreenGear Auto & Cycle',
     category: 'Vehicles',
     neighborhood: 'HSR Layout',
@@ -75,10 +88,13 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     summary:
       'Honest brake service, scooter tune-ups, and cycle gear indexing without pushing unnecessary replacements.',
     recommendedBy: 'Karthik S.',
+    contributorRole: 'Community member',
+    postedAt: '1 week ago',
     verified: false,
   },
   {
     id: 'rep-6',
+    title: 'Teak dining chair restoration',
     name: 'Oak & Joinery Workshop',
     category: 'Furniture',
     neighborhood: 'Malleshwaram',
@@ -88,10 +104,13 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     summary:
       'Restored two wobbly teak dining chairs and re-caned the seats while keeping the original finish.',
     recommendedBy: 'Divya N.',
+    contributorRole: 'Verified neighbor',
+    postedAt: '1 week ago',
     verified: true,
   },
   {
     id: 'rep-7',
+    title: 'Door alignment & balcony sealing',
     name: 'Cornerstone Handyman',
     category: 'Home Repairs',
     neighborhood: 'Whitefield',
@@ -101,10 +120,13 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     summary:
       'Re-aligned sticky wooden doors, patched balcony hairline cracks, and sealed window frames before the rains.',
     recommendedBy: 'Vikram R.',
+    contributorRole: 'Local contributor',
+    postedAt: '2 weeks ago',
     verified: true,
   },
   {
     id: 'rep-8',
+    title: 'Headphone hinge & speaker solder fix',
     name: 'Pulse Audio & Tech',
     category: 'Electronics',
     neighborhood: 'Whitefield',
@@ -114,6 +136,8 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     summary:
       'Fixed headphone hinge snaps and bluetooth speaker charging boards with neat solder work.',
     recommendedBy: 'Neha T.',
+    contributorRole: 'Community member',
+    postedAt: '2 weeks ago',
     verified: false,
   },
 ];

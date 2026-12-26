@@ -1,9 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { REPAIR_CATEGORIES } from '../../data/repairs';
 import type { RepairCategory, RepairRecommendation } from '../../types/repair';
 import { CATEGORY_ICONS } from '../categoryIcons';
 import { CloseIcon, SearchIcon } from '../Icons';
 import { RepairCard } from '../RepairCard';
+
+type SortOption = 'recent' | 'rating' | 'reviews';
 
 interface ExploreSectionProps {
   recommendations: RepairRecommendation[];
@@ -20,32 +22,73 @@ export function ExploreSection({
   onCategoryChange,
   onQueryChange,
 }: ExploreSectionProps) {
+  const [sortBy, setSortBy] = useState<SortOption>('recent');
+
   const filteredRecommendations = useMemo(() => {
     const normalized = query.trim().toLowerCase();
 
-    return recommendations.filter((item) => {
+    const filtered = recommendations.filter((item) => {
       const matchesCategory =
         activeCategory === 'All' || item.category === activeCategory;
       const matchesQuery =
         normalized.length === 0 ||
+        item.title.toLowerCase().includes(normalized) ||
         item.name.toLowerCase().includes(normalized) ||
         item.neighborhood.toLowerCase().includes(normalized) ||
         item.summary.toLowerCase().includes(normalized) ||
-        item.category.toLowerCase().includes(normalized);
+        item.category.toLowerCase().includes(normalized) ||
+        item.recommendedBy.toLowerCase().includes(normalized);
 
       return matchesCategory && matchesQuery;
     });
-  }, [activeCategory, query, recommendations]);
+
+    if (sortBy === 'rating') {
+      return [...filtered].sort(
+        (a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount
+      );
+    }
+    if (sortBy === 'reviews') {
+      return [...filtered].sort(
+        (a, b) => b.reviewCount - a.reviewCount || b.rating - a.rating
+      );
+    }
+    return filtered;
+  }, [activeCategory, query, recommendations, sortBy]);
+
+  const hasActiveFilters = activeCategory !== 'All' || query.trim().length > 0;
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
       <div className="rounded-3xl border border-gray-200 bg-white p-5 shadow-xs sm:p-7">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
-          Explore repair spots
-        </h1>
-        <p className="mt-1 text-sm text-gray-600">
-          Search local shops by name, neighborhood, or repair type.
-        </p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
+              Explore repair recommendations
+            </h1>
+            <p className="mt-1 text-sm text-gray-600">
+              Browse community-shared repairs by category, location, or keyword.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="explore-sort"
+              className="shrink-0 text-xs font-medium text-gray-500"
+            >
+              Sort by
+            </label>
+            <select
+              id="explore-sort"
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value as SortOption)}
+              className="h-9 rounded-xl border border-gray-200 bg-gray-50 px-3 text-xs font-medium text-gray-800 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-50"
+            >
+              <option value="recent">Most recent</option>
+              <option value="rating">Highest rated</option>
+              <option value="reviews">Most reviewed</option>
+            </select>
+          </div>
+        </div>
 
         <div className="mt-5 flex h-12 max-w-xl items-center rounded-2xl border border-gray-200 bg-gray-50 px-4 transition focus-within:border-brand-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-brand-50">
           <SearchIcon className="h-4 w-4 shrink-0 text-gray-400" />
@@ -53,7 +96,7 @@ export function ExploreSection({
             type="search"
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
-            placeholder="Search shop, neighborhood, or repair type..."
+            placeholder="Search repair, shop, location, or contributor..."
             aria-label="Search repair recommendations"
             className="ml-2.5 w-full bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
           />
@@ -91,14 +134,29 @@ export function ExploreSection({
         </div>
       </div>
 
-      <div className="mt-6 mb-4 flex items-center justify-between gap-4">
-        <h2 className="text-base font-semibold tracking-tight text-gray-900 sm:text-lg">
-          {activeCategory === 'All' ? 'All recommendations' : activeCategory}
-        </h2>
-        <span className="rounded-full bg-gray-200/70 px-3 py-1 text-xs font-medium text-gray-600">
-          {filteredRecommendations.length}{' '}
-          {filteredRecommendations.length === 1 ? 'listing' : 'listings'}
-        </span>
+      <div className="mt-6 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <h2 className="text-base font-semibold tracking-tight text-gray-900 sm:text-lg">
+            {activeCategory === 'All' ? 'All recommendations' : activeCategory}
+          </h2>
+          <span className="rounded-full bg-gray-200/70 px-3 py-1 text-xs font-medium text-gray-600">
+            {filteredRecommendations.length}{' '}
+            {filteredRecommendations.length === 1 ? 'result' : 'results'}
+          </span>
+        </div>
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={() => {
+              onQueryChange('');
+              onCategoryChange('All');
+            }}
+            className="text-xs font-semibold text-brand-700 hover:underline"
+          >
+            Reset filters
+          </button>
+        )}
       </div>
 
       {filteredRecommendations.length > 0 ? (

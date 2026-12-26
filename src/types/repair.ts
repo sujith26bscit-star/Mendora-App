@@ -10,6 +10,7 @@ export type RepairCategory =
 
 export interface RepairRecommendation {
   id: string;
+  title: string;
   name: string;
   category: Exclude<RepairCategory, 'All'>;
   neighborhood: string;
@@ -18,6 +19,8 @@ export interface RepairRecommendation {
   turnaround: string;
   summary: string;
   recommendedBy: string;
+  contributorRole: string;
+  postedAt: string;
   verified: boolean;
 }
 
