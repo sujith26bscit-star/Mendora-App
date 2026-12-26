@@ -35,6 +35,24 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     contributorRole: 'Verified neighbor',
     postedAt: '2 days ago',
     verified: true,
+    reviews: [
+      {
+        id: 'rev-1',
+        author: 'Ritu V.',
+        rating: 5,
+        comment:
+          'Turned around my MacBook charging port in 4 hours and explained the warranty clearly.',
+        createdAt: '1 day ago',
+      },
+      {
+        id: 'rev-2',
+        author: 'Karan B.',
+        rating: 5,
+        comment:
+          'Fair parts pricing and neat work. Still holding charge great after a month.',
+        createdAt: '2 days ago',
+      },
+    ],
   },
   {
     id: 'rep-2',
@@ -56,6 +74,16 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     contributorRole: 'Local contributor',
     postedAt: '3 days ago',
     verified: true,
+    reviews: [
+      {
+        id: 'rev-3',
+        author: 'Siddharth L.',
+        rating: 5,
+        comment:
+          'Arrived on time and solved the under-sink drip on the very first visit.',
+        createdAt: '2 days ago',
+      },
+    ],
   },
   {
     id: 'rep-3',
@@ -98,6 +126,16 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     contributorRole: 'Local contributor',
     postedAt: '5 days ago',
     verified: true,
+    reviews: [
+      {
+        id: 'rev-4',
+        author: 'Ananya G.',
+        rating: 4,
+        comment:
+          'Quick diagnosis and genuine pump replacement. Booking slot filled up fast though.',
+        createdAt: '4 days ago',
+      },
+    ],
   },
   {
     id: 'rep-5',

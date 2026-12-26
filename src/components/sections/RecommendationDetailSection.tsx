@@ -1,7 +1,13 @@
-import { useState } from 'react';
-import type { RepairRecommendation, VoteChoice } from '../../types/repair';
+import { useState, type FormEvent } from 'react';
+import type { AuthUser } from '../../types/auth';
+import type {
+  RepairRecommendation,
+  RepairReview,
+  VoteChoice,
+} from '../../types/repair';
 import { CATEGORY_ICONS } from '../categoryIcons';
 import {
+  AlertCircleIcon,
   ArrowLeftIcon,
   BookmarkIcon,
   CheckBadgeIcon,
@@ -9,6 +15,7 @@ import {
   CopyIcon,
   MailIcon,
   MapPinIcon,
+  MessageIcon,
   PencilIcon,
   PhoneIcon,
   ShareIcon,
@@ -17,9 +24,13 @@ import {
   ThumbsUpIcon,
   TrashIcon,
 } from '../Icons';
+import { StarRatingInput } from '../StarRatingInput';
+
+const MAX_REVIEW_LENGTH = 240;
 
 interface RecommendationDetailSectionProps {
   recommendation: RepairRecommendation;
+  user: AuthUser | null;
   backLabel: string;
   userVote?: VoteChoice;
   isSaved: boolean;
@@ -27,6 +38,7 @@ interface RecommendationDetailSectionProps {
   onBack: () => void;
   onVote: (id: string, vote: VoteChoice) => void;
   onToggleSave: (id: string) => void;
+  onAddReview: (recommendationId: string, review: RepairReview) => void;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
 }
@@ -45,6 +57,7 @@ function getContactHref(contact: string): string | null {
 
 export function RecommendationDetailSection({
   recommendation,
+  user,
   backLabel,
   userVote,
   isSaved,
@@ -52,10 +65,51 @@ export function RecommendationDetailSection({
   onBack,
   onVote,
   onToggleSave,
+  onAddReview,
   onEdit,
   onDelete,
 }: RecommendationDetailSectionProps) {
   const [feedback, setFeedback] = useState<string>('');
+  const [reviewRating, setReviewRating] = useState<number>(0);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewAuthor, setReviewAuthor] = useState(user?.name ?? '');
+  const [reviewError, setReviewError] = useState<{
+    rating?: string;
+    comment?: string;
+  }>({});
+
+  const reviews = recommendation.reviews ?? [];
+
+  const handleReviewSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const nextError: { rating?: string; comment?: string } = {};
+
+    if (reviewRating < 1 || reviewRating > 5) {
+      nextError.rating = 'Please select a star rating from 1 to 5.';
+    }
+    if (reviewComment.trim().length < 5) {
+      nextError.comment = 'Please write a short review (at least 5 characters).';
+    }
+
+    if (nextError.rating || nextError.comment) {
+      setReviewError(nextError);
+      return;
+    }
+
+    const newReview: RepairReview = {
+      id: `rev-${Date.now()}`,
+      author: reviewAuthor.trim() || user?.name || 'Neighbor',
+      rating: reviewRating,
+      comment: reviewComment.trim(),
+      createdAt: 'Just now',
+    };
+
+    onAddReview(recommendation.id, newReview);
+    setReviewRating(0);
+    setReviewComment('');
+    setReviewError({});
+    showTempFeedback('Review posted');
+  };
 
   const initial = recommendation.recommendedBy.trim().charAt(0).toUpperCase();
   const contactHref = recommendation.contact
@@ -413,6 +467,180 @@ export function RecommendationDetailSection({
           </div>
         </div>
       </article>
+
+      {/* Ratings & short reviews */}
+      <div className="mt-6 rounded-3xl border border-gray-200 bg-white p-5 shadow-xs sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+              <MessageIcon className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="text-lg font-bold tracking-tight text-gray-900">
+                Ratings & reviews
+              </h2>
+              <p className="text-xs text-gray-500">
+                Share a quick rating based on your experience.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 rounded-2xl bg-gray-50 px-3.5 py-2 ring-1 ring-inset ring-gray-200">
+            <StarIcon className="h-4 w-4 text-brand-600" />
+            <span className="text-base font-bold text-gray-900">
+              {recommendation.rating.toFixed(1)}
+            </span>
+            <span className="text-xs text-gray-500">
+              ({recommendation.reviewCount}{' '}
+              {recommendation.reviewCount === 1 ? 'review' : 'reviews'})
+            </span>
+          </div>
+        </div>
+
+        <form
+          onSubmit={handleReviewSubmit}
+          noValidate
+          className="mt-5 rounded-2xl border border-gray-200 bg-gray-50/70 p-4 space-y-4 sm:p-5"
+        >
+          <div>
+            <span className="mb-1.5 block text-xs font-semibold text-gray-700">
+              Your rating *
+            </span>
+            <StarRatingInput
+              value={reviewRating}
+              hasError={Boolean(reviewError.rating)}
+              onChange={(nextValue) => {
+                setReviewRating(nextValue);
+                setReviewError((prev) =>
+                  prev.rating ? { ...prev, rating: undefined } : prev
+                );
+              }}
+            />
+            {reviewError.rating && (
+              <p
+                role="alert"
+                className="mt-1.5 flex items-center gap-1 text-xs text-red-600"
+              >
+                <AlertCircleIcon className="h-3.5 w-3.5 shrink-0" />
+                <span>{reviewError.rating}</span>
+              </p>
+            )}
+          </div>
+
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label
+                htmlFor="review-comment"
+                className="text-xs font-semibold text-gray-700"
+              >
+                Short review *
+              </label>
+              <span className="text-[11px] text-gray-400">
+                {reviewComment.length} / {MAX_REVIEW_LENGTH}
+              </span>
+            </div>
+            <textarea
+              id="review-comment"
+              rows={2}
+              maxLength={MAX_REVIEW_LENGTH}
+              value={reviewComment}
+              onChange={(event) => {
+                setReviewComment(event.target.value);
+                setReviewError((prev) =>
+                  prev.comment ? { ...prev, comment: undefined } : prev
+                );
+              }}
+              placeholder="Was the pricing fair and the repair lasting?"
+              aria-invalid={Boolean(reviewError.comment)}
+              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 transition focus:outline-none focus:ring-4 ${
+                reviewError.comment
+                  ? 'border-red-400 focus:border-red-500 focus:ring-red-100'
+                  : 'border-gray-200 focus:border-brand-500 focus:ring-brand-50'
+              }`}
+            />
+            {reviewError.comment && (
+              <p
+                role="alert"
+                className="mt-1.5 flex items-center gap-1 text-xs text-red-600"
+              >
+                <AlertCircleIcon className="h-3.5 w-3.5 shrink-0" />
+                <span>{reviewError.comment}</span>
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <input
+              type="text"
+              value={reviewAuthor}
+              onChange={(event) => setReviewAuthor(event.target.value)}
+              placeholder="Your name (optional)"
+              aria-label="Your name"
+              className="h-10 flex-1 rounded-xl border border-gray-200 bg-white px-3.5 text-xs text-gray-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-50"
+            />
+            <button
+              type="submit"
+              className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 px-5 text-xs font-semibold text-white shadow-xs transition hover:bg-brand-700"
+            >
+              Post review
+            </button>
+          </div>
+        </form>
+
+        <div className="mt-6 space-y-3">
+          {reviews.length > 0 ? (
+            reviews.map((review) => (
+              <div
+                key={review.id}
+                className="rounded-2xl border border-gray-100 bg-gray-50/50 p-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-100"
+                      aria-hidden="true"
+                    >
+                      {review.author.trim().charAt(0).toUpperCase() || 'N'}
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-gray-900">
+                        {review.author}
+                      </p>
+                      <p className="text-[11px] text-gray-400">
+                        {review.createdAt}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div
+                    className="inline-flex items-center gap-0.5"
+                    aria-label={`${review.rating} out of 5 stars`}
+                  >
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <StarIcon
+                        key={star}
+                        className={`h-3.5 w-3.5 ${
+                          star <= review.rating
+                            ? 'text-brand-600'
+                            : 'text-gray-200'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <p className="mt-2.5 text-sm leading-relaxed text-gray-700">
+                  {review.comment}
+                </p>
+              </div>
+            ))
+          ) : (
+            <p className="rounded-2xl border border-dashed border-gray-200 px-4 py-6 text-center text-xs text-gray-500">
+              No written reviews yet. Be the first to rate and share a short review.
+            </p>
+          )}
+        </div>
+      </div>
     </section>
   );
 }

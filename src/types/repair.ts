@@ -10,6 +10,14 @@ export type RepairCategory =
 
 export type VoteChoice = 'helpful' | 'not_helpful';
 
+export interface RepairReview {
+  id: string;
+  author: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
 export interface RepairRecommendation {
   id: string;
   title: string;
@@ -30,6 +38,7 @@ export interface RepairRecommendation {
   contributorRole: string;
   postedAt: string;
   verified: boolean;
+  reviews?: RepairReview[];
 }
 
 export interface RepairGuide {

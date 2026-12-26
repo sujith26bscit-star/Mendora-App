@@ -17,6 +17,7 @@ import type { AppSection } from './types/navigation';
 import type {
   RepairCategory,
   RepairRecommendation,
+  RepairReview,
   VoteChoice,
 } from './types/repair';
 
@@ -80,6 +81,24 @@ export default function App() {
   const handleToggleSave = (id: string) => {
     setSavedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleAddReview = (recommendationId: string, review: RepairReview) => {
+    setRecommendations((prev) =>
+      prev.map((item) => {
+        if (item.id !== recommendationId) return item;
+        const nextCount = item.reviewCount + 1;
+        const nextRating = Number(
+          ((item.rating * item.reviewCount + review.rating) / nextCount).toFixed(1)
+        );
+        return {
+          ...item,
+          rating: Math.min(5, Math.max(1, nextRating)),
+          reviewCount: nextCount,
+          reviews: [review, ...(item.reviews ?? [])],
+        };
+      })
     );
   };
 
@@ -221,7 +240,9 @@ export default function App() {
         <main className="flex-1">
           {selectedRecommendation ? (
             <RecommendationDetailSection
+              key={selectedRecommendation.id}
               recommendation={selectedRecommendation}
+              user={user}
               backLabel={
                 activeSection === 'explore'
                   ? 'Back to Explore'
@@ -235,6 +256,7 @@ export default function App() {
               onBack={() => setSelectedId(null)}
               onVote={handleVote}
               onToggleSave={handleToggleSave}
+              onAddReview={handleAddReview}
               onEdit={handleStartEdit}
               onDelete={handleRequestDelete}
             />
