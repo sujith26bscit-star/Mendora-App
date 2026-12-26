@@ -13,7 +13,7 @@ interface BottomNavProps {
   onNavigate: (section: AppSection) => void;
 }
 
-const BOTTOM_ICONS: Record<AppSection, ReactNode> = {
+const BOTTOM_ICONS: Record<Exclude<AppSection, 'admin'>, ReactNode> = {
   home: <HomeIcon className="h-5 w-5" />,
   explore: <CompassIcon className="h-5 w-5" />,
   add: <PlusIcon className="h-5 w-5" />,

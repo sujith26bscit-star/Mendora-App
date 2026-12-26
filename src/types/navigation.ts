@@ -1,7 +1,15 @@
-export type AppSection = 'home' | 'explore' | 'add' | 'guides' | 'profile';
+export type AppSection =
+  | 'home'
+  | 'explore'
+  | 'add'
+  | 'guides'
+  | 'profile'
+  | 'admin';
+
+export type PrimarySection = Exclude<AppSection, 'admin'>;
 
 export interface NavItem {
-  id: AppSection;
+  id: PrimarySection;
   label: string;
   shortLabel: string;
 }

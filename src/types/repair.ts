@@ -11,6 +11,8 @@ export type RepairCategory =
 export type VoteChoice = 'helpful' | 'not_helpful';
 
 export type ReportReason = 'incorrect' | 'duplicate' | 'inappropriate';
+export type ReportStatus = 'open' | 'resolved' | 'dismissed';
+export type ModerationStatus = 'approved' | 'pending';
 
 export interface RecommendationReport {
   id: string;
@@ -18,6 +20,7 @@ export interface RecommendationReport {
   reason: ReportReason;
   details: string;
   createdAt: string;
+  status: ReportStatus;
 }
 
 export interface RepairReview {
@@ -48,6 +51,7 @@ export interface RepairRecommendation {
   contributorRole: string;
   postedAt: string;
   verified: boolean;
+  moderationStatus?: ModerationStatus;
   reviews?: RepairReview[];
 }
 

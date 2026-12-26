@@ -1,4 +1,8 @@
-import type { RepairCategory, RepairRecommendation } from '../types/repair';
+import type {
+  RecommendationReport,
+  RepairCategory,
+  RepairRecommendation,
+} from '../types/repair';
 
 export const REPAIR_CATEGORIES: RepairCategory[] = [
   'All',
@@ -220,5 +224,25 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
     contributorRole: 'Community member',
     postedAt: '2 weeks ago',
     verified: false,
+    moderationStatus: 'pending',
+  },
+];
+
+export const SAMPLE_REPORTS: RecommendationReport[] = [
+  {
+    id: 'rpt-seed-1',
+    recommendationId: 'rep-8',
+    reason: 'incorrect',
+    details: 'Store moved two blocks east and changed phone hours.',
+    createdAt: '1 day ago',
+    status: 'open',
+  },
+  {
+    id: 'rpt-seed-2',
+    recommendationId: 'rep-5',
+    reason: 'duplicate',
+    details: 'Looks similar to another HSR Layout cycle workshop post.',
+    createdAt: '3 days ago',
+    status: 'open',
   },
 ];

@@ -6,6 +6,7 @@ import { Header } from './components/Header';
 import { ReportDialog } from './components/ReportDialog';
 import { SplashScreen } from './components/SplashScreen';
 import { AddRecommendationSection } from './components/sections/AddRecommendationSection';
+import { AdminDashboardSection } from './components/sections/AdminDashboardSection';
 import { AuthSection } from './components/sections/AuthSection';
 import { ExploreSection } from './components/sections/ExploreSection';
 import { GuideDetailSection } from './components/sections/GuideDetailSection';
@@ -14,7 +15,7 @@ import { HomeSection } from './components/sections/HomeSection';
 import { ProfileSection } from './components/sections/ProfileSection';
 import { RecommendationDetailSection } from './components/sections/RecommendationDetailSection';
 import { REPAIR_GUIDES } from './data/guides';
-import { SAMPLE_RECOMMENDATIONS } from './data/repairs';
+import { SAMPLE_RECOMMENDATIONS, SAMPLE_REPORTS } from './data/repairs';
 import type { ActivityItem, ActivityType } from './types/activity';
 import type { AuthMode, AuthUser } from './types/auth';
 import type { AppSection } from './types/navigation';
@@ -54,7 +55,7 @@ export default function App() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [reportingId, setReportingId] = useState<string | null>(null);
-  const [reports, setReports] = useState<RecommendationReport[]>([]);
+  const [reports, setReports] = useState<RecommendationReport[]>(SAMPLE_REPORTS);
   const [reportBanner, setReportBanner] = useState('');
   const [selectedGuideId, setSelectedGuideId] = useState<string | null>(null);
   const [initialGuideProgress] = useState(() => loadGuideProgress());
@@ -129,9 +130,22 @@ export default function App() {
   );
 
   const reportedIds = useMemo(
-    () => reports.map((report) => report.recommendationId),
+    () =>
+      reports
+        .filter((report) => report.status === 'open')
+        .map((report) => report.recommendationId),
     [reports]
   );
+
+  const adminAlertCount = useMemo(() => {
+    const pendingCount = recommendations.filter(
+      (item) => item.moderationStatus === 'pending'
+    ).length;
+    const openReportsCount = reports.filter(
+      (report) => report.status === 'open'
+    ).length;
+    return pendingCount + openReportsCount;
+  }, [recommendations, reports]);
 
   const selectedGuideIndex = useMemo(
     () => REPAIR_GUIDES.findIndex((guide) => guide.id === selectedGuideId),
@@ -384,11 +398,56 @@ export default function App() {
     setDeletingId(id);
   };
 
+  const handleAdminRequestRemove = (id: string) => {
+    setDeletingId(id);
+  };
+
+  const handleApproveRecommendation = (id: string) => {
+    setRecommendations((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, moderationStatus: 'approved', verified: true }
+          : item
+      )
+    );
+  };
+
+  const handleToggleVerify = (id: string) => {
+    setRecommendations((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, verified: !item.verified } : item
+      )
+    );
+  };
+
+  const handleDismissReport = (reportId: string) => {
+    setReports((prev) =>
+      prev.map((report) =>
+        report.id === reportId ? { ...report, status: 'dismissed' } : report
+      )
+    );
+  };
+
+  const handleResolveReport = (reportId: string) => {
+    setReports((prev) =>
+      prev.map((report) =>
+        report.id === reportId ? { ...report, status: 'resolved' } : report
+      )
+    );
+  };
+
   const handleConfirmDelete = () => {
     if (!deletingId) return;
     const idToRemove = deletingId;
     const target = recommendations.find((item) => item.id === idToRemove);
     setRecommendations((prev) => prev.filter((item) => item.id !== idToRemove));
+    setReports((prev) =>
+      prev.map((report) =>
+        report.recommendationId === idToRemove && report.status === 'open'
+          ? { ...report, status: 'resolved' }
+          : report
+      )
+    );
     if (target) {
       recordActivity('deleted', 'Deleted recommendation', target.title);
     }
@@ -432,6 +491,7 @@ export default function App() {
       reason,
       details,
       createdAt: 'Just now',
+      status: 'open',
     };
 
     setReports((prev) => [newReport, ...prev]);
@@ -457,6 +517,7 @@ export default function App() {
         <Header
           activeSection={activeSection}
           user={user}
+          adminAlertCount={adminAlertCount}
           onNavigate={handleNavigate}
           onOpenAuth={handleOpenAuth}
         />
@@ -473,7 +534,7 @@ export default function App() {
             </div>
           )}
 
-          {selectedRecommendation ? (
+              {selectedRecommendation ? (
             <RecommendationDetailSection
               key={selectedRecommendation.id}
               recommendation={selectedRecommendation}
@@ -483,7 +544,9 @@ export default function App() {
                   ? 'Back to Explore'
                   : activeSection === 'profile'
                     ? 'Back to Profile'
-                    : 'Back to Home'
+                    : activeSection === 'admin'
+                      ? 'Back to Admin'
+                      : 'Back to Home'
               }
               userVote={userVotes[selectedRecommendation.id]}
               isSaved={savedIds.includes(selectedRecommendation.id)}
@@ -599,6 +662,19 @@ export default function App() {
                     onAuthenticate={handleAuthenticate}
                   />
                 ))}
+
+              {activeSection === 'admin' && (
+                <AdminDashboardSection
+                  recommendations={recommendations}
+                  reports={reports}
+                  onApprove={handleApproveRecommendation}
+                  onToggleVerify={handleToggleVerify}
+                  onRequestRemove={handleAdminRequestRemove}
+                  onDismissReport={handleDismissReport}
+                  onResolveReport={handleResolveReport}
+                  onSelectRecommendation={handleSelectRecommendation}
+                />
+              )}
             </>
           )}
         </main>

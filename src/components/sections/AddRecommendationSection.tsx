@@ -198,6 +198,7 @@ export function AddRecommendationSection({
       contributorRole: 'Community member',
       postedAt: 'Just now',
       verified: false,
+      moderationStatus: 'pending',
     };
 
     onAddRecommendation(newItem);
