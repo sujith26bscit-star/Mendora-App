@@ -11,6 +11,7 @@ export type RepairCategory =
 export interface RepairRecommendation {
   id: string;
   title: string;
+  repairType: string;
   name: string;
   category: Exclude<RepairCategory, 'All'>;
   neighborhood: string;

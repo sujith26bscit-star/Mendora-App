@@ -23,6 +23,7 @@ export default function App() {
     SAMPLE_RECOMMENDATIONS
   );
   const [exploreCategory, setExploreCategory] = useState<RepairCategory>('All');
+  const [exploreLocation, setExploreLocation] = useState('All');
   const [exploreQuery, setExploreQuery] = useState('');
   const [submittedIds, setSubmittedIds] = useState<string[]>([]);
 
@@ -57,12 +58,14 @@ export default function App() {
 
   const handleSelectCategory = (category: RepairCategory) => {
     setExploreCategory(category);
+    setExploreLocation('All');
     setExploreQuery('');
     handleNavigate('explore');
   };
 
   const handleDashboardSearch = (query: string) => {
     setExploreCategory('All');
+    setExploreLocation('All');
     setExploreQuery(query);
     handleNavigate('explore');
   };
@@ -99,8 +102,10 @@ export default function App() {
             <ExploreSection
               recommendations={recommendations}
               activeCategory={exploreCategory}
+              activeLocation={exploreLocation}
               query={exploreQuery}
               onCategoryChange={setExploreCategory}
+              onLocationChange={setExploreLocation}
               onQueryChange={setExploreQuery}
             />
           )}
@@ -110,6 +115,7 @@ export default function App() {
               onAddRecommendation={handleAddRecommendation}
               onViewExplore={() => {
                 setExploreCategory('All');
+                setExploreLocation('All');
                 setExploreQuery('');
                 handleNavigate('explore');
               }}

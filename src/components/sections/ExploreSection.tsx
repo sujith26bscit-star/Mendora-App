@@ -1,8 +1,13 @@
 import { useMemo, useState } from 'react';
 import { REPAIR_CATEGORIES } from '../../data/repairs';
 import type { RepairCategory, RepairRecommendation } from '../../types/repair';
+import {
+  filterRecommendations,
+  getLocations,
+  getMatchedFields,
+} from '../../utils/searchRepairs';
 import { CATEGORY_ICONS } from '../categoryIcons';
-import { CloseIcon, SearchIcon } from '../Icons';
+import { CloseIcon, MapPinIcon, SearchIcon } from '../Icons';
 import { RepairCard } from '../RepairCard';
 
 type SortOption = 'recent' | 'rating' | 'reviews';
@@ -10,36 +15,34 @@ type SortOption = 'recent' | 'rating' | 'reviews';
 interface ExploreSectionProps {
   recommendations: RepairRecommendation[];
   activeCategory: RepairCategory;
+  activeLocation: string;
   query: string;
   onCategoryChange: (category: RepairCategory) => void;
+  onLocationChange: (location: string) => void;
   onQueryChange: (query: string) => void;
 }
 
 export function ExploreSection({
   recommendations,
   activeCategory,
+  activeLocation,
   query,
   onCategoryChange,
+  onLocationChange,
   onQueryChange,
 }: ExploreSectionProps) {
   const [sortBy, setSortBy] = useState<SortOption>('recent');
 
+  const locations = useMemo(
+    () => getLocations(recommendations),
+    [recommendations]
+  );
+
   const filteredRecommendations = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-
-    const filtered = recommendations.filter((item) => {
-      const matchesCategory =
-        activeCategory === 'All' || item.category === activeCategory;
-      const matchesQuery =
-        normalized.length === 0 ||
-        item.title.toLowerCase().includes(normalized) ||
-        item.name.toLowerCase().includes(normalized) ||
-        item.neighborhood.toLowerCase().includes(normalized) ||
-        item.summary.toLowerCase().includes(normalized) ||
-        item.category.toLowerCase().includes(normalized) ||
-        item.recommendedBy.toLowerCase().includes(normalized);
-
-      return matchesCategory && matchesQuery;
+    const filtered = filterRecommendations(recommendations, {
+      query,
+      category: activeCategory,
+      location: activeLocation,
     });
 
     if (sortBy === 'rating') {
@@ -53,9 +56,18 @@ export function ExploreSection({
       );
     }
     return filtered;
-  }, [activeCategory, query, recommendations, sortBy]);
+  }, [activeCategory, activeLocation, query, recommendations, sortBy]);
 
-  const hasActiveFilters = activeCategory !== 'All' || query.trim().length > 0;
+  const hasActiveFilters =
+    activeCategory !== 'All' ||
+    activeLocation !== 'All' ||
+    query.trim().length > 0;
+
+  const resetAllFilters = () => {
+    onQueryChange('');
+    onCategoryChange('All');
+    onLocationChange('All');
+  };
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
@@ -66,19 +78,32 @@ export function ExploreSection({
               Explore repair recommendations
             </h1>
             <p className="mt-1 text-sm text-gray-600">
-              Browse community-shared repairs by category, location, or keyword.
+              Search by title, repair type, category, or location.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <label
-              htmlFor="explore-sort"
-              className="shrink-0 text-xs font-medium text-gray-500"
-            >
-              Sort by
-            </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex items-center">
+              <MapPinIcon className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-gray-400" />
+              <select
+                id="explore-location"
+                aria-label="Filter by location"
+                value={activeLocation}
+                onChange={(event) => onLocationChange(event.target.value)}
+                className="h-9 rounded-xl border border-gray-200 bg-gray-50 pr-3 pl-8 text-xs font-medium text-gray-800 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-50"
+              >
+                <option value="All">All locations</option>
+                {locations.map((loc) => (
+                  <option key={loc} value={loc}>
+                    {loc}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <select
               id="explore-sort"
+              aria-label="Sort recommendations"
               value={sortBy}
               onChange={(event) => setSortBy(event.target.value as SortOption)}
               className="h-9 rounded-xl border border-gray-200 bg-gray-50 px-3 text-xs font-medium text-gray-800 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-50"
@@ -90,14 +115,14 @@ export function ExploreSection({
           </div>
         </div>
 
-        <div className="mt-5 flex h-12 max-w-xl items-center rounded-2xl border border-gray-200 bg-gray-50 px-4 transition focus-within:border-brand-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-brand-50">
+        <div className="mt-5 flex h-12 max-w-2xl items-center rounded-2xl border border-gray-200 bg-gray-50 px-4 transition focus-within:border-brand-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-brand-50">
           <SearchIcon className="h-4 w-4 shrink-0 text-gray-400" />
           <input
             type="search"
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
-            placeholder="Search repair, shop, location, or contributor..."
-            aria-label="Search repair recommendations"
+            placeholder="Try “battery”, “leak repair”, “plumbing”, or “Indiranagar”..."
+            aria-label="Search by title, repair type, category, or location"
             className="ml-2.5 w-full bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
           />
           {query.length > 0 && (
@@ -135,10 +160,16 @@ export function ExploreSection({
       </div>
 
       <div className="mt-6 mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-base font-semibold tracking-tight text-gray-900 sm:text-lg">
             {activeCategory === 'All' ? 'All recommendations' : activeCategory}
           </h2>
+          {activeLocation !== 'All' && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700 ring-1 ring-inset ring-brand-100">
+              <MapPinIcon className="h-3 w-3" />
+              {activeLocation}
+            </span>
+          )}
           <span className="rounded-full bg-gray-200/70 px-3 py-1 text-xs font-medium text-gray-600">
             {filteredRecommendations.length}{' '}
             {filteredRecommendations.length === 1 ? 'result' : 'results'}
@@ -148,10 +179,7 @@ export function ExploreSection({
         {hasActiveFilters && (
           <button
             type="button"
-            onClick={() => {
-              onQueryChange('');
-              onCategoryChange('All');
-            }}
+            onClick={resetAllFilters}
             className="text-xs font-semibold text-brand-700 hover:underline"
           >
             Reset filters
@@ -165,6 +193,7 @@ export function ExploreSection({
             <RepairCard
               key={recommendation.id}
               recommendation={recommendation}
+              matchedFields={getMatchedFields(recommendation, query)}
             />
           ))}
         </div>
@@ -177,14 +206,11 @@ export function ExploreSection({
             No repair recommendations match your search
           </p>
           <p className="mt-1 text-xs text-gray-500">
-            Try another keyword or reset the active category filter.
+            Try combining a repair type, category, or location — or reset filters.
           </p>
           <button
             type="button"
-            onClick={() => {
-              onQueryChange('');
-              onCategoryChange('All');
-            }}
+            onClick={resetAllFilters}
             className="mt-4 inline-flex h-10 items-center rounded-full bg-brand-600 px-5 text-xs font-semibold text-white transition hover:bg-brand-700"
           >
             Clear filters

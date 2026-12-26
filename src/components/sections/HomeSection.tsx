@@ -16,7 +16,12 @@ import {
 } from '../Icons';
 import { RepairCard } from '../RepairCard';
 
-const QUICK_SEARCHES = ['Battery', 'Leaking', 'Washing machine', 'Brake'];
+const QUICK_SEARCHES = [
+  'Battery replacement',
+  'Leak repair',
+  'Drain pump',
+  'Whitefield',
+];
 
 interface HomeSectionProps {
   user: AuthUser | null;
@@ -110,8 +115,8 @@ export function HomeSection({
               type="search"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search repairs, shops, or neighborhoods..."
-              aria-label="Search local repairs"
+              placeholder="Search by title, repair type, category, or location..."
+              aria-label="Search by title, repair type, category, or location"
               className="ml-2.5 w-full bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
             />
           </div>

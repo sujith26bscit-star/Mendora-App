@@ -1,12 +1,17 @@
 import type { RepairRecommendation } from '../types/repair';
+import type { MatchedField } from '../utils/searchRepairs';
 import { CATEGORY_ICONS } from './categoryIcons';
 import { CheckBadgeIcon, ClockIcon, MapPinIcon, StarIcon } from './Icons';
 
 interface RepairCardProps {
   recommendation: RepairRecommendation;
+  matchedFields?: MatchedField[];
 }
 
-export function RepairCard({ recommendation }: RepairCardProps) {
+export function RepairCard({
+  recommendation,
+  matchedFields = [],
+}: RepairCardProps) {
   const initial = recommendation.recommendedBy.trim().charAt(0).toUpperCase();
 
   return (
@@ -38,9 +43,14 @@ export function RepairCard({ recommendation }: RepairCardProps) {
         )}
       </h3>
 
-      <p className="mt-1 text-xs font-medium text-brand-700">
-        {recommendation.name}
-      </p>
+      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+        <span className="text-xs font-medium text-brand-700">
+          {recommendation.name}
+        </span>
+        <span className="rounded-md bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600">
+          {recommendation.repairType}
+        </span>
+      </div>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-gray-500">
         <span className="inline-flex items-center gap-1">
@@ -56,6 +66,20 @@ export function RepairCard({ recommendation }: RepairCardProps) {
       <p className="mt-3 flex-1 text-sm leading-relaxed text-gray-600">
         {recommendation.summary}
       </p>
+
+      {matchedFields.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] text-gray-400">Matched:</span>
+          {matchedFields.map((field) => (
+            <span
+              key={field}
+              className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-700"
+            >
+              {field}
+            </span>
+          ))}
+        </div>
+      )}
 
       <div className="mt-5 flex items-center justify-between gap-3 border-t border-gray-100 pt-3.5">
         <div className="flex min-w-0 items-center gap-2.5">

@@ -19,6 +19,7 @@ export function AddRecommendationSection({
   onViewExplore,
 }: AddRecommendationSectionProps) {
   const [title, setTitle] = useState('');
+  const [repairType, setRepairType] = useState('');
   const [name, setName] = useState('');
   const [category, setCategory] = useState<ShopCategory>('Electronics');
   const [neighborhood, setNeighborhood] = useState('');
@@ -40,6 +41,7 @@ export function AddRecommendationSection({
     const newItem: RepairRecommendation = {
       id: `rep-${Date.now()}`,
       title: title.trim() || `${category} repair at ${name.trim()}`,
+      repairType: repairType.trim() || `${category} service`,
       name: name.trim(),
       category,
       neighborhood: neighborhood.trim(),
@@ -57,6 +59,7 @@ export function AddRecommendationSection({
     setSubmittedName(newItem.title);
     setError('');
     setTitle('');
+    setRepairType('');
     setName('');
     setNeighborhood('');
     setSummary('');
@@ -111,21 +114,40 @@ export function AddRecommendationSection({
         )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label
-              htmlFor="repair-title"
-              className="mb-1.5 block text-xs font-semibold text-gray-700"
-            >
-              Recommendation title (optional)
-            </label>
-            <input
-              id="repair-title"
-              type="text"
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              placeholder="e.g. Quick laptop screen & hinge repair"
-              className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-50"
-            />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="repair-title"
+                className="mb-1.5 block text-xs font-semibold text-gray-700"
+              >
+                Recommendation title (optional)
+              </label>
+              <input
+                id="repair-title"
+                type="text"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                placeholder="e.g. Laptop screen & hinge fix"
+                className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-50"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="repair-type"
+                className="mb-1.5 block text-xs font-semibold text-gray-700"
+              >
+                Repair type (optional)
+              </label>
+              <input
+                id="repair-type"
+                type="text"
+                value={repairType}
+                onChange={(event) => setRepairType(event.target.value)}
+                placeholder="e.g. Battery replacement"
+                className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-50"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -15,6 +15,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
   {
     id: 'rep-1',
     title: 'Laptop battery & USB-C port repair',
+    repairType: 'Battery replacement',
     name: 'CircuitCare Bench',
     category: 'Electronics',
     neighborhood: 'Indiranagar',
@@ -31,6 +32,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
   {
     id: 'rep-2',
     title: 'Kitchen sink leak & pressure fix',
+    repairType: 'Leak repair',
     name: 'ClearFlow Plumbing Co.',
     category: 'Plumbing',
     neighborhood: 'Koramangala',
@@ -47,6 +49,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
   {
     id: 'rep-3',
     title: 'Tripping MCB & switchboard wiring',
+    repairType: 'Wiring & MCB repair',
     name: 'BrightLine Electricals',
     category: 'Electrical',
     neighborhood: 'BTM Layout',
@@ -63,6 +66,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
   {
     id: 'rep-4',
     title: 'Washing machine drain pump service',
+    repairType: 'Drain pump repair',
     name: 'SteadySpin Appliances',
     category: 'Appliances',
     neighborhood: 'Jayanagar',
@@ -79,6 +83,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
   {
     id: 'rep-5',
     title: 'Scooter tune-up & brake service',
+    repairType: 'Brake service & tune-up',
     name: 'GreenGear Auto & Cycle',
     category: 'Vehicles',
     neighborhood: 'HSR Layout',
@@ -95,6 +100,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
   {
     id: 'rep-6',
     title: 'Teak dining chair restoration',
+    repairType: 'Wood restoration',
     name: 'Oak & Joinery Workshop',
     category: 'Furniture',
     neighborhood: 'Malleshwaram',
@@ -111,6 +117,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
   {
     id: 'rep-7',
     title: 'Door alignment & balcony sealing',
+    repairType: 'Carpentry & sealing',
     name: 'Cornerstone Handyman',
     category: 'Home Repairs',
     neighborhood: 'Whitefield',
@@ -127,6 +134,7 @@ export const SAMPLE_RECOMMENDATIONS: RepairRecommendation[] = [
   {
     id: 'rep-8',
     title: 'Headphone hinge & speaker solder fix',
+    repairType: 'Micro-soldering',
     name: 'Pulse Audio & Tech',
     category: 'Electronics',
     neighborhood: 'Whitefield',
