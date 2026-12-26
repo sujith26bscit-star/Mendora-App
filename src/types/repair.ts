@@ -1,0 +1,20 @@
+export type RepairCategory =
+  | 'All'
+  | 'Electronics'
+  | 'Appliances'
+  | 'Clothing & Shoes'
+  | 'Bicycles'
+  | 'Furniture';
+
+export interface RepairRecommendation {
+  id: string;
+  name: string;
+  category: Exclude<RepairCategory, 'All'>;
+  neighborhood: string;
+  rating: number;
+  reviewCount: number;
+  turnaround: string;
+  summary: string;
+  recommendedBy: string;
+  verified: boolean;
+}
